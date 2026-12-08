@@ -1,0 +1,113 @@
+# لوحة التحكم — Sveltia CMS
+# غيّر السطر التالي إلى اسم حسابك/اسم المستودع على GitHub
+backend:
+  name: github
+  repo: YazeedAlharthi/YazeedAlharthi.github.io
+  branch: main
+
+media_folder: images/uploads
+public_folder: images/uploads
+
+locale: ar
+
+collections:
+  - name: cases
+    label: "الحالات السريرية"
+    files:
+      - name: cases
+        label: "الحالات"
+        file: content/cases.json
+        fields:
+          - name: items
+            label: "قائمة الحالات"
+            label_singular: "حالة"
+            widget: list
+            summary: "{{fields.title_ar}}"
+            fields:
+              - {name: consent, label: "أؤكد وجود موافقة المريض وإخفاء ما يدل على هويته (الوجه، الاسم، رقم الملف)", widget: boolean, default: false, required: true}
+              - {name: title_ar, label: "العنوان (عربي)", widget: string}
+              - {name: title_en, label: "Title (English)", widget: string, required: false}
+              - {name: category_ar, label: "التصنيف (عربي) — مثل: ترميمي، علاج العصب، اللثة، تقويم", widget: string, required: false}
+              - {name: category_en, label: "Category (English)", widget: string, required: false}
+              - {name: date, label: "التاريخ", widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD", required: false}
+              - {name: summary_ar, label: "ملخص قصير (عربي)", widget: text, required: false}
+              - {name: summary_en, label: "Short summary (English)", widget: text, required: false}
+              - name: images
+                label: "الصور (قبل/أثناء/بعد)"
+                widget: list
+                required: false
+                fields:
+                  - {name: image, label: "الصورة", widget: image}
+                  - {name: caption_ar, label: "تعليق (عربي)", widget: string, required: false}
+                  - {name: caption_en, label: "Caption (English)", widget: string, required: false}
+              - {name: body_ar, label: "تفاصيل الحالة (عربي)", widget: markdown, required: false}
+              - {name: body_en, label: "Case details (English)", widget: markdown, required: false}
+              - {name: sample, label: "مثال تجريبي (أطفئه أو احذف الحالة)", widget: boolean, default: false, required: false}
+
+  - name: articles
+    label: "الشروح العلمية"
+    files:
+      - name: articles
+        label: "الشروح"
+        file: content/articles.json
+        fields:
+          - name: items
+            label: "قائمة الشروح"
+            label_singular: "شرح"
+            widget: list
+            summary: "{{fields.title_ar}}"
+            fields:
+              - {name: title_ar, label: "العنوان (عربي)", widget: string}
+              - {name: title_en, label: "Title (English)", widget: string, required: false}
+              - {name: date, label: "التاريخ", widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD", required: false}
+              - {name: summary_ar, label: "ملخص (عربي)", widget: text, required: false}
+              - {name: summary_en, label: "Summary (English)", widget: text, required: false}
+              - {name: body_ar, label: "المحتوى (عربي)", widget: markdown, required: false}
+              - {name: body_en, label: "Content (English)", widget: markdown, required: false}
+              - {name: sample, label: "مثال تجريبي", widget: boolean, default: false, required: false}
+
+  - name: tools
+    label: "الأدوات والمراجع"
+    files:
+      - name: tools
+        label: "الأدوات"
+        file: content/tools.json
+        fields:
+          - name: items
+            label: "قائمة الأدوات"
+            label_singular: "أداة"
+            widget: list
+            summary: "{{fields.name_ar}}"
+            fields:
+              - {name: name_ar, label: "الاسم (عربي)", widget: string}
+              - {name: name_en, label: "Name (English)", widget: string, required: false}
+              - {name: description_ar, label: "الوصف (عربي)", widget: text, required: false}
+              - {name: description_en, label: "Description (English)", widget: text, required: false}
+              - {name: file, label: "ملف (PDF أو صورة)", widget: file, required: false}
+              - {name: link, label: "أو رابط خارجي (يبدأ بـ https://)", widget: string, required: false}
+              - {name: sample, label: "مثال تجريبي", widget: boolean, default: false, required: false}
+
+  - name: settings
+    label: "بياناتي"
+    files:
+      - name: site
+        label: "الملف الشخصي والتواصل"
+        file: content/site.json
+        fields:
+          - {name: name_ar, label: "الاسم (عربي)", widget: string}
+          - {name: name_en, label: "Name (English)", widget: string}
+          - {name: title_ar, label: "المسمى (عربي)", widget: string, required: false}
+          - {name: title_en, label: "Title (English)", widget: string, required: false}
+          - {name: tagline_ar, label: "سطر تعريفي (عربي)", widget: string, required: false}
+          - {name: tagline_en, label: "Tagline (English)", widget: string, required: false}
+          - {name: bio_ar, label: "النبذة (عربي)", widget: markdown, required: false}
+          - {name: bio_en, label: "Bio (English)", widget: markdown, required: false}
+          - {name: photo, label: "الصورة الشخصية", widget: image, required: false}
+          - {name: email, label: "البريد", widget: string, required: false}
+          - {name: phone, label: "الجوال", widget: string, required: false}
+          - {name: whatsapp, label: "واتساب (رقم دولي مثل 9665xxxxxxxx)", widget: string, required: false}
+          - {name: instagram, label: "اسم حساب إنستغرام", widget: string, required: false}
+          - {name: x, label: "اسم حساب إكس", widget: string, required: false}
+          - {name: linkedin, label: "رابط لينكدإن (https://...)", widget: string, required: false}
+          - {name: location_ar, label: "المدينة/العيادة (عربي)", widget: string, required: false}
+          - {name: location_en, label: "City/Clinic (English)", widget: string, required: false}

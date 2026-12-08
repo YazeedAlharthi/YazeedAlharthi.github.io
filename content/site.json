@@ -1,12 +1,12 @@
 {
   "name_ar": "د. يزيد الحارثي",
   "name_en": "Dr. Yazeed Alharthi",
-  "title_ar": "استشاري علاج العصب · محاضر في طب الأسنان",
-  "title_en": "Consultant Endodontist · Dental Educator",
+  "title_ar": "طبيب مقيم في علاج العصب و جذور الأسنان",
+  "title_en": "Endodontic Resident",
   "tagline_ar": "طب أسنان هادئ ودقيق، محوره المريض، بلمسة تعليمية.",
-  "tagline_en": "Calm, precise, patient-centered dentistry with an educational touch.",
-  "bio_ar": "اكتب هنا نبذة عنك: تخصصك، مؤهلاتك، ومكان عملك. يمكنك تعديل هذا النص وإضافة صورتك من لوحة التحكم.",
-  "bio_en": "Write a short bio here: your specialty, qualifications and where you practise. Edit this text and add your photo from the admin panel.",
+  "tagline_en": "Calm, precise, patient-centered dentistry with an educational touch",
+  "bio_ar": "",
+  "bio_en": "",
   "photo": "",
   "email": "",
   "phone": "",
@@ -14,6 +14,6 @@
   "instagram": "",
   "x": "",
   "linkedin": "",
-  "location_ar": "الرياض، المملكة العربية السعودية",
-  "location_en": "Riyadh, Saudi Arabia"
+  "location_ar": "مكة المكرمة، المملكة العربية السعودية",
+  "location_en": "Makkah, Saudi Arabia"
 }

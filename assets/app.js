@@ -38,31 +38,6 @@ async function load(name){
   catch(e){ return null; }
 }
 
-function drawArch(){
-  const svg = $("#archSvg"); if(!svg) return;
-  const cx=200, cy=300, rx=168, ry=255, n=16;
-  const sizes=[30,32,32,24,23,22,19,21]; // molar→incisor (18..11)
-  const hi = new Set([3,6,11,13]);
-  let g = `<defs><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E87AD" stop-opacity=".35"/><stop offset="1" stop-color="#6E87AD" stop-opacity="0"/></linearGradient></defs>`;
-  g += `<path d="M${cx-rx-18} ${cy} A ${rx+18} ${ry+18} 0 0 1 ${cx+rx+18} ${cy} L ${cx+rx-34} ${cy} A ${rx-34} ${ry-34} 0 0 0 ${cx-rx+34} ${cy} Z" fill="url(#gm)" stroke="rgba(228,226,220,.18)" />`;
-  for(let i=0;i<n;i++){
-    const a = Math.PI + (i+0.5)/n*Math.PI;
-    const x = cx + rx*Math.cos(a), y = cy + ry*Math.sin(a)*0.9;
-    const idx = i<8 ? i : 15-i, s = sizes[idx];
-    const nx = Math.cos(a)/rx, ny = Math.sin(a)*0.9/ry; const rot = Math.atan2(ny, nx)*180/Math.PI + 90;
-    const num = i<8 ? 18-i : 21+(i-8);
-    const on = hi.has(i);
-    g += `<g class="t" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)})">
-      <ellipse cx="0" cy="3" rx="${s/2}" ry="${s*0.55}" fill="rgba(0,0,0,.25)"/>
-      <rect x="${-s/2}" y="${-s*0.55}" width="${s}" height="${s*1.1}" rx="${s*0.42}" fill="${on?'#6E87AD':'#E4E2DC'}" stroke="${on?'#8aa0c2':'#f3f1ec'}" stroke-width="1.5"/>
-      <path d="M${-s/4} ${-s*0.3} Q 0 ${-s*0.42} ${s/4} ${-s*0.3}" stroke="${on?'rgba(255,255,255,.55)':'rgba(11,59,69,.18)'}" stroke-width="2" fill="none" stroke-linecap="round"/>
-    </g>`;
-    const lx = cx + (rx-58)*Math.cos(a), ly = cy + (ry-58)*Math.sin(a)*0.9;
-    g += `<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="middle" font-size="11" fill="rgba(228,226,220,.6)" font-family="Montserrat,sans-serif">${num}</text>`;
-  }
-  svg.innerHTML = g;
-}
-
 function applyStatic(){
   const t = T[lang];
   document.documentElement.lang = lang; document.documentElement.dir = lang==="ar"?"rtl":"ltr";
@@ -145,7 +120,7 @@ function openItem(kind, i){
   if (d.showModal) d.showModal(); else d.setAttribute("open","");
 }
 
-function renderAll(){ applyStatic(); renderChips(); renderCases(); renderArticles(); renderTools(); drawArch(); }
+function renderAll(){ applyStatic(); renderChips(); renderCases(); renderArticles(); renderTools(); }
 
 document.addEventListener("click", e => {
   const ch = e.target.closest(".chip"); if(ch){ cat = ch.dataset.c; renderChips(); renderCases(); return; }

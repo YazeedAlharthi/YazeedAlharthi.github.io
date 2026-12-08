@@ -21,7 +21,7 @@ const T = {
 };
 let lang = "ar";
 try { const sv = localStorage.getItem("lang"); if (sv === "ar" || sv === "en") lang = sv; } catch(e) {}
-const D = {site:{}, cases:[], articles:[], tools:[]};
+const D = {site:{}, cases:[], articles:[], tools:[], labels:{}};
 let cat = "all", query = "";
 
 const $ = s => document.querySelector(s);
@@ -50,6 +50,8 @@ function applyStatic(){
   document.querySelectorAll('[data-f="tagline"]').forEach(el => el.textContent = L(s,"tagline"));
   document.querySelectorAll('[data-f="bio"]').forEach(el => el.innerHTML = md(L(s,"bio")));
   if (L(s,"name")) document.title = L(s,"name");
+  const bl = L(D.labels,"brand_line");
+  if (bl) $("#brandLine").innerHTML = bl.split("|").map(x => `<span>${esc(x.trim())}</span>`).filter(x => x !== "<span></span>").join("<i>|</i>");
   const ph = safeUrl(s.photo);
   $("#portrait").innerHTML = ph ? `<img src="${esc(ph)}" alt="${esc(L(s,"name"))}">` : `<img class="logo" src="assets/brand/mark-stone.png" alt="">`;
   $("#stats").innerHTML = [["cases",D.cases.length],["articles",D.articles.length],["tools",D.tools.length]]
@@ -132,7 +134,9 @@ $("#dlgClose").addEventListener("click", () => $("#dlg").close ? $("#dlg").close
 $("#dlg").addEventListener("click", e => { if(e.target.id==="dlg") e.target.close(); });
 
 renderAll();
-Promise.all(["site","cases","articles","tools"].map(load)).then(([s,c,a,t]) => {
+Promise.all(["site","cases","articles","tools","labels"].map(load)).then(([s,c,a,t,lb]) => {
+  D.labels = lb || {};
+  for (const lg of ["ar","en"]) for (const k in T[lg]) { const v = D.labels[k+"_"+lg]; if (typeof v === "string" && v.trim()) T[lg][k] = v.trim(); }
   if(!s && !c) { $("#caseGrid").innerHTML = `<div class="empty">${esc(T[lang].loadErr)}</div>`; }
   D.site = s || {}; D.cases = (c && c.items) || []; D.articles = ((a && a.items) || []).slice().sort((x,y)=>String(y.date||"").localeCompare(String(x.date||""))); D.tools = (t && t.items) || [];
   renderAll();

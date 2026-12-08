@@ -57,7 +57,8 @@ html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3{font-weight:700;line-height:1
 .stats dt{font-size:13px;color:var(--mute)}.stats dd{margin:0;font:600 28px/1.2 var(--serif);color:var(--ink)}
 .plate{margin:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:4%;background:transparent;color:var(--ink)}
 .plate img{width:78%;height:auto;position:relative}
-.plate figcaption{display:flex;flex-wrap:wrap;justify-content:center;row-gap:4px;font:500 clamp(9px,1.05vw,12px)/1.4 Montserrat,sans-serif;letter-spacing:.16em;text-align:center;position:relative;direction:ltr}
+.plate figcaption{display:flex;flex-wrap:wrap;justify-content:center;row-gap:4px;font:500 clamp(9px,1.05vw,12px)/1.4 Montserrat,sans-serif;letter-spacing:.16em;text-align:center;position:relative}
+html[lang=ar] .plate figcaption{letter-spacing:0;font:500 clamp(13px,1.3vw,15px)/1.6 var(--sans)}
 .plate i{font-style:normal;opacity:.5;margin:0 .5em}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .plate-logo{content:url(brand/mark-stone.png)}}
 :root[data-theme=dark] .plate-logo{content:url(brand/mark-stone.png)}

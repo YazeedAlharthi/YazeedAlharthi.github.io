@@ -87,6 +87,54 @@ collections:
               - {name: link, label: "أو رابط خارجي (يبدأ بـ https://)", widget: string, required: false}
               - {name: sample, label: "مثال تجريبي", widget: boolean, default: false, required: false}
 
+  - name: labels
+    label: "عناوين ونصوص الموقع"
+    files:
+      - name: labels
+        label: "العناوين والأزرار"
+        file: content/labels.json
+        fields:
+          - {name: nav_cases_ar, label: "القائمة العلوية: الحالات (عربي)", widget: string, required: false}
+          - {name: nav_cases_en, label: "القائمة العلوية: الحالات (English)", widget: string, required: false}
+          - {name: nav_articles_ar, label: "القائمة العلوية: الشروح (عربي)", widget: string, required: false}
+          - {name: nav_articles_en, label: "القائمة العلوية: الشروح (English)", widget: string, required: false}
+          - {name: nav_tools_ar, label: "القائمة العلوية: الأدوات (عربي)", widget: string, required: false}
+          - {name: nav_tools_en, label: "القائمة العلوية: الأدوات (English)", widget: string, required: false}
+          - {name: nav_about_ar, label: "القائمة العلوية: نبذة (عربي)", widget: string, required: false}
+          - {name: nav_about_en, label: "القائمة العلوية: نبذة (English)", widget: string, required: false}
+          - {name: nav_contact_ar, label: "القائمة العلوية: تواصل (عربي)", widget: string, required: false}
+          - {name: nav_contact_en, label: "القائمة العلوية: تواصل (English)", widget: string, required: false}
+          - {name: brand_line_ar, label: "السطر تحت الشعار في أعلى الصفحة (عربي)", widget: string, required: false}
+          - {name: brand_line_en, label: "السطر تحت الشعار في أعلى الصفحة (English)", widget: string, required: false}
+          - {name: cta_cases_ar, label: "الزر الأول في أعلى الصفحة (عربي)", widget: string, required: false}
+          - {name: cta_cases_en, label: "الزر الأول في أعلى الصفحة (English)", widget: string, required: false}
+          - {name: cta_articles_ar, label: "الزر الثاني في أعلى الصفحة (عربي)", widget: string, required: false}
+          - {name: cta_articles_en, label: "الزر الثاني في أعلى الصفحة (English)", widget: string, required: false}
+          - {name: s_cases_ar, label: "العدّاد: كلمة الحالات (عربي)", widget: string, required: false}
+          - {name: s_cases_en, label: "العدّاد: كلمة الحالات (English)", widget: string, required: false}
+          - {name: s_articles_ar, label: "العدّاد: كلمة الشروح (عربي)", widget: string, required: false}
+          - {name: s_articles_en, label: "العدّاد: كلمة الشروح (English)", widget: string, required: false}
+          - {name: s_tools_ar, label: "العدّاد: كلمة الأدوات (عربي)", widget: string, required: false}
+          - {name: s_tools_en, label: "العدّاد: كلمة الأدوات (English)", widget: string, required: false}
+          - {name: cases_h_ar, label: "عنوان قسم الحالات (عربي)", widget: string, required: false}
+          - {name: cases_h_en, label: "عنوان قسم الحالات (English)", widget: string, required: false}
+          - {name: search_ar, label: "نص خانة البحث (عربي)", widget: string, required: false}
+          - {name: search_en, label: "نص خانة البحث (English)", widget: string, required: false}
+          - {name: all_ar, label: "زر التصفية: الكل (عربي)", widget: string, required: false}
+          - {name: all_en, label: "زر التصفية: الكل (English)", widget: string, required: false}
+          - {name: privacy_note_ar, label: "الملاحظة تحت عنوان الحالات (عربي)", widget: string, required: false}
+          - {name: privacy_note_en, label: "الملاحظة تحت عنوان الحالات (English)", widget: string, required: false}
+          - {name: articles_h_ar, label: "عنوان قسم الشروح (عربي)", widget: string, required: false}
+          - {name: articles_h_en, label: "عنوان قسم الشروح (English)", widget: string, required: false}
+          - {name: tools_h_ar, label: "عنوان قسم الأدوات (عربي)", widget: string, required: false}
+          - {name: tools_h_en, label: "عنوان قسم الأدوات (English)", widget: string, required: false}
+          - {name: about_h_ar, label: "عنوان قسم النبذة (عربي)", widget: string, required: false}
+          - {name: about_h_en, label: "عنوان قسم النبذة (English)", widget: string, required: false}
+          - {name: contact_h_ar, label: "عنوان قسم التواصل (عربي)", widget: string, required: false}
+          - {name: contact_h_en, label: "عنوان قسم التواصل (English)", widget: string, required: false}
+          - {name: disclaimer_ar, label: "سطر التنبيه في أسفل الصفحة (عربي)", widget: string, required: false}
+          - {name: disclaimer_en, label: "سطر التنبيه في أسفل الصفحة (English)", widget: string, required: false}
+
   - name: settings
     label: "بياناتي"
     files:

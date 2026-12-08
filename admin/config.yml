@@ -142,6 +142,15 @@ collections:
         label: "الملف الشخصي والتواصل"
         file: content/site.json
         fields:
+          - name: languages
+            label: "لغات الموقع"
+            widget: select
+            default: both
+            required: false
+            options:
+              - {label: "عربي وإنجليزي (مع زر التبديل)", value: both}
+              - {label: "عربي فقط", value: ar}
+              - {label: "إنجليزي فقط", value: en}
           - {name: name_ar, label: "الاسم (عربي)", widget: string}
           - {name: name_en, label: "Name (English)", widget: string}
           - {name: title_ar, label: "المسمى (عربي)", widget: string, required: false}

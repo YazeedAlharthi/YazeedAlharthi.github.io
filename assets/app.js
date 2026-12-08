@@ -138,7 +138,9 @@ Promise.all(["site","cases","articles","tools","labels"].map(load)).then(([s,c,a
   D.labels = lb || {};
   for (const lg of ["ar","en"]) for (const k in T[lg]) { const v = D.labels[k+"_"+lg]; if (typeof v === "string" && v.trim()) T[lg][k] = v.trim(); }
   if(!s && !c) { $("#caseGrid").innerHTML = `<div class="empty">${esc(T[lang].loadErr)}</div>`; }
-  D.site = s || {}; D.cases = (c && c.items) || []; D.articles = ((a && a.items) || []).slice().sort((x,y)=>String(y.date||"").localeCompare(String(x.date||""))); D.tools = (t && t.items) || [];
+  D.site = s || {};
+  const only = D.site.languages;
+  if (only === "ar" || only === "en") { lang = only; $("#langBtn").hidden = true; } D.cases = (c && c.items) || []; D.articles = ((a && a.items) || []).slice().sort((x,y)=>String(y.date||"").localeCompare(String(x.date||""))); D.tools = (t && t.items) || [];
   renderAll();
 });
 }

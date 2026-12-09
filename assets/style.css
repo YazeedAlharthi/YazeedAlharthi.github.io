@@ -79,7 +79,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid color
 .card:hover{transform:translateY(-3px);box-shadow:0 18px 36px -22px rgba(11,59,69,.55)}
 .thumb{aspect-ratio:16/10;background:var(--stone);display:grid;place-items:center;overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:cover}
-.thumb svg{width:68px;height:68px;color:var(--slate)}
+.tooth-ic{display:block;width:84px;height:84px;background:var(--slate);-webkit-mask:url(brand/tooth.png) center/contain no-repeat;mask:url(brand/tooth.png) center/contain no-repeat}
 .card-b{padding:18px 20px 22px}
 .tag{display:inline-block;font-size:13px;font-weight:500;color:var(--ink);background:var(--stone);border-radius:999px;padding:2px 11px;margin-bottom:8px}
 .card p{margin:0;color:var(--mute);font-size:15px}

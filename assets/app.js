@@ -30,7 +30,7 @@ const L = (o, k) => (o && (o[k+"_"+lang] || o[k+"_"+(lang==="ar"?"en":"ar")])) |
 const safeUrl = u => { u = String(u||"").trim(); return /^(https:\/\/|images\/|\/images\/|content\/|files\/|\/files\/)/i.test(u) ? u.replace(/^\//, "") : ""; };
 const md = s => { const h = window.marked ? marked.parse(String(s||"")) : esc(s).replace(/\n/g,"<br>"); return window.DOMPurify ? DOMPurify.sanitize(h) : esc(s); };
 const fmtDate = d => { if(!d) return ""; const [y,m,dd] = String(d).slice(0,10).split("-").map(Number); if(!y) return ""; try { return new Date(y,(m||1)-1,dd||1).toLocaleDateString(lang==="ar"?"ar-SA-u-ca-gregory-nu-latn":"en-GB",{year:"numeric",month:"short",day:"numeric"}); } catch(e){ return d; } };
-const toothIcon = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6c-4-3-11-2-13 4-2 5 1 9 2 14 1 6 2 11 5 11 3 0 3-8 6-8s3 8 6 8 4-5 5-11c1-5 4-9 2-14-2-6-9-7-13-4z" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const toothIcon = '<span class="tooth-ic" aria-hidden="true"></span>';
 const sampleTag = o => o.sample ? `<span class="sample">${esc(T[lang].sample)}</span>` : "";
 
 async function load(name){

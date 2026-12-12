@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endodontic Archive — Dr. Yazeed Alharthi</title>
+<meta name="claude:search" content="A search engine page for an endodontic literature archive on a dentist's website. You type a clinical question and get matching passages from the PDF articles, each cited as (Author, year), with filters by course week and links to the original PDF. Looks like a quiet scholarly search page in ivory and burgundy.">
+<meta name="description" content="Search engine for the endodontic literature: every answer cited as (Author/s, year).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Montserrat:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:light dark;
+    --paper:light-dark(#f3f1ec,#08262d); --card:light-dark(#fbfaf7,#0d323b); --ink:light-dark(#0b3b45,#ece9e2);
+    --muted:light-dark(#4f6a70,#a9bcc0); --faint:light-dark(#8a9a9d,#7f9599); --line:light-dark(#d9d5cc,#1d4a55);
+    --accent:light-dark(#a8582e,#e08a5c); --accent-soft:light-dark(#efe1d6,#24434a); --mark:light-dark(#f1d9c6,#6b3a22);
+    --btn:#a8582e; --on:light-dark(#fff,#08262d);
+    --serif:"Playfair Display", Georgia, serif;
+    --sans:"Montserrat","IBM Plex Sans Arabic", system-ui, sans-serif;
+  }
+  :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  /* site header (same as the home page) */
+  .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+  .top-in{display:flex;align-items:center;gap:20px;min-height:68px;flex-wrap:wrap;max-width:1180px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none}
+  .brand .logo{height:30px;width:auto;display:block}
+  .wordmark{font:500 13px/1 "Playfair Display",Georgia,serif;letter-spacing:.22em;white-space:nowrap}
+  .nav{display:flex;gap:2px;margin-inline-start:auto;flex-wrap:wrap}
+  .nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500}
+  .nav a:hover{color:var(--accent)}
+  .nav a[aria-current=page]{color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent);border-radius:0}
+  .langb{font:600 14px var(--sans);border:1.5px solid var(--ink);color:var(--ink);background:none;border-radius:999px;min-height:40px;padding:0 16px;cursor:pointer}
+  .langb:hover{background:var(--ink);color:var(--paper)}
+  html[lang=ar] .top{font-family:"IBM Plex Sans Arabic","Montserrat",sans-serif}
+  @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .brand .logo{content:url(../assets/brand/mark-stone.png)}}
+  :root[data-theme=dark] .brand .logo{content:url(../assets/brand/mark-stone.png)}
+  @media(max-width:760px){.nav{order:3;width:100%;margin:0 0 6px;overflow-x:auto;flex-wrap:nowrap}.nav a{flex:none}.langb{margin-inline-start:auto}.wordmark{display:none}}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  button{font:inherit;color:inherit}
+  .wrap{max-width:920px;margin:0 auto;padding:0 22px}
+
+  /* ---------- hero (home) ---------- */
+  header.hero{min-height:calc(88vh - 69px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 0 60px;transition:min-height .35s ease}
+  .mark{width:46px;height:58px;color:var(--accent);margin-bottom:18px}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(38px,6.4vw,62px);letter-spacing:-.01em;margin:0;line-height:1}
+  .tag{color:var(--muted);font-size:17px;margin:14px 0 34px}
+  .stats{font-size:13px;color:var(--muted);margin-top:18px;letter-spacing:.02em}
+  .stats b{color:var(--ink);font-weight:600}
+
+  form.search{position:relative;width:100%;max-width:680px}
+  .search input{width:100%;height:58px;border-radius:29px;border:1px solid var(--line);background:var(--card);padding:0 120px 0 54px;font-size:17px;font-family:var(--sans);color:var(--ink);box-shadow:0 1px 2px rgba(28,35,49,.04),0 8px 28px rgba(28,35,49,.06);outline:none;transition:border-color .15s, box-shadow .15s}
+  .search input:focus{border-color:#c9c1b3;box-shadow:0 1px 2px rgba(28,35,49,.05),0 10px 34px rgba(28,35,49,.10)}
+  .search .ico{position:absolute;left:20px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--faint);pointer-events:none}
+  .search button{position:absolute;right:7px;top:7px;height:44px;padding:0 22px;border-radius:22px;border:0;background:var(--btn);color:#fff;font-weight:600;font-size:14px;cursor:pointer;letter-spacing:.02em}
+  .search button:hover{filter:brightness(1.08)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px;max-width:700px}
+  .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 14px;font-size:13px;color:var(--muted);cursor:pointer}
+  .chip:hover{border-color:#cfc6b6;color:var(--ink);background:var(--card)}
+
+  /* ---------- results mode ---------- */
+  body.results header.hero{min-height:0;flex-direction:row;justify-content:flex-start;gap:20px;padding:18px 22px;text-align:left;border-bottom:1px solid var(--line);}
+  body.results .hero .mark{width:24px;height:30px;margin:0}
+  body.results h1{font-size:23px;white-space:nowrap;cursor:pointer}
+  body.results .tag, body.results .chips, body.results .stats{display:none}
+  body.results form.search{max-width:none;flex:1}
+  body.results .search input{height:46px;border-radius:23px;font-size:16px;padding-left:46px;box-shadow:none}
+  body.results .search .ico{left:16px;width:18px;height:18px}
+  body.results .search button{top:5px;right:5px;height:36px;padding:0 16px}
+  .hero-inner{display:contents}
+
+  main{display:none;padding:22px 0 80px}
+  body.results main{display:block}
+  .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+  .summary{font-size:13.5px;color:var(--muted)}
+  .summary b{color:var(--ink);font-weight:600}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:14px 0 18px}
+  .tab{border:0;background:none;padding:10px 14px;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .filters .lbl{font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em;margin-right:4px}
+  .f{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--muted);cursor:pointer}
+  .f[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on)}
+  select.sort{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 8px;font-size:13px;color:var(--ink)}
+  .tools{display:flex;gap:8px;align-items:center}
+  .btn-s{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .btn-s:hover{border-color:#cfc6b6}
+
+  .cited{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:22px}
+  .cited h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600}
+  .cited .list{font-size:16px;line-height:1.7}
+  .cited .list a{text-decoration:none;border-bottom:1px dotted #c8bfb0}
+  .cited .list a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+
+  .ans{padding:16px 0 18px;border-bottom:1px solid var(--line)}
+  .ans:last-child{border-bottom:0}
+  .ans p{margin:0;font-size:16.5px;line-height:1.75}
+  .ans p .ctx{color:var(--muted)}
+  mark{background:linear-gradient(transparent 55%, var(--mark) 55%);color:inherit;padding:0 1px}
+  .cite{font-family:var(--serif);font-weight:600;color:var(--accent);white-space:nowrap;cursor:pointer;text-decoration:none}
+  .cite:hover{text-decoration:underline}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px;color:var(--muted);align-items:center}
+  .meta .t{font-style:italic;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .meta a, .meta button{color:var(--muted);text-decoration:none;background:none;border:0;padding:0;cursor:pointer;font-size:12.5px}
+  .meta a:hover, .meta button:hover{color:var(--ink);text-decoration:underline}
+  .pill{border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:11.5px}
+
+  .art{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+  .art .head{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+  .art .c{font-family:var(--serif);font-size:21px;font-weight:600;color:var(--accent);text-decoration:none}
+  .art .n{font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .art .ti{font-weight:600;font-size:16px;margin:4px 0 2px;line-height:1.4}
+  .art .jr{font-size:13px;color:var(--muted)}
+  .art ul{margin:12px 0 0;padding:0;list-style:none}
+  .art li{font-size:15.5px;line-height:1.7;padding:8px 0 8px 14px;border-left:2px solid var(--accent-soft);margin-bottom:6px}
+  .art li small{font-family:var(--sans);color:var(--faint);font-size:11.5px;margin-left:6px}
+  .art .acts{display:flex;gap:14px;margin-top:10px;font-size:13px}
+  .art .acts a, .art .acts button{background:none;border:0;padding:0;color:var(--muted);cursor:pointer;text-decoration:none;font-size:13px}
+  .art .acts a:hover, .art .acts button:hover{color:var(--ink);text-decoration:underline}
+
+  .more{display:block;margin:20px auto 0;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 20px;font-size:14px;cursor:pointer}
+  .empty{padding:40px 0;text-align:center;color:var(--muted);font-size:17px}
+  .empty small{display:block;font-family:var(--sans);font-size:13.5px;margin-top:10px}
+  .loading{color:var(--muted);font-size:13px;margin-top:22px;min-height:18px}
+
+  /* drawer */
+  .scrim{position:fixed;inset:0;background:rgba(8,38,45,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(520px,100%);background:var(--card);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .25s ease;z-index:21;overflow:auto;padding:26px 26px 40px}
+  body.drawer-open .scrim{opacity:1;pointer-events:auto}
+  body.drawer-open .drawer{transform:none}
+  .drawer .x{position:absolute;top:14px;right:14px;border:0;background:none;font-size:26px;cursor:pointer;color:var(--muted);line-height:1}
+  .drawer .c{font-family:var(--serif);font-size:28px;font-weight:600;color:var(--accent)}
+  .drawer .ti{font-weight:600;font-size:18px;line-height:1.4;margin:8px 0}
+  .drawer .au{font-size:14px;color:var(--ink);line-height:1.5}
+  .drawer .jr{font-size:13.5px;color:var(--muted);margin-top:4px}
+  .drawer .ref{font-size:13px;color:var(--muted);background:var(--paper);border-radius:10px;padding:12px;margin-top:16px;line-height:1.5}
+  .drawer .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .drawer .row a, .drawer .row button{border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13.5px;background:var(--card);text-decoration:none;cursor:pointer}
+  .drawer .row a.primary{background:var(--btn);color:#fff;border-color:var(--btn)}
+  .drawer h4{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:26px 0 8px}
+  .drawer li{font-size:15.5px;line-height:1.7;margin-bottom:10px}
+  .drawer ul{padding-left:18px}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--on);padding:10px 16px;border-radius:10px;font-size:13.5px;opacity:0;transition:all .2s;z-index:30;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  footer{font-size:12px;color:var(--faint);text-align:center;padding:30px 0 40px}
+  body.results footer{display:none}
+
+  @media (max-width:640px){
+    body.results header.hero{flex-wrap:wrap;gap:10px}
+    body.results h1{font-size:20px}
+    body.results form.search{flex-basis:100%}
+    .meta .t{display:none}
+    .search input{padding-right:58px}
+    .search button{padding:0 14px}
+    .search button span{display:none}
+    .search button svg{display:block !important}
+    .ans p{font-size:17px}
+  }
+</style>
+</head>
+<body>
+<header class="top" dir="rtl">
+  <div class="top-in">
+    <a class="brand" href="../" aria-label="home"><img class="logo" src="../assets/brand/mark-teal.png" alt=""><span class="wordmark">YAZEED ALHARTHI</span></a>
+    <nav class="nav" aria-label="main" id="siteNav">
+      <a href="../#cases" data-k="nav_cases">الحالات</a>
+      <a href="../#articles" data-k="nav_articles">الشروح</a>
+      <a href="../#tools" data-k="nav_tools">الأدوات</a>
+      <a href="./" data-k="nav_archive" aria-current="page">الأرشيف</a>
+      <a href="../#about" data-k="nav_about">نبذة</a>
+      <a href="../#contact" data-k="nav_contact">تواصل</a>
+    </nav>
+    <button class="langb" id="langBtn" type="button">EN</button>
+  </div>
+</header>
+<header class="hero wrap">
+  <svg class="mark" viewBox="0 0 46 58" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M9 4c-5 2-6.5 9-5 16 1 4 3 6 4.5 9 1.5 3 2 10 3.5 18 .8 4 2.8 6.5 4.6 4.8 1.6-1.5 1.8-7 2.6-12 .5-3 1.6-4.6 3.3-4.6s2.8 1.6 3.3 4.6c.8 5 1 10.5 2.6 12 1.8 1.7 3.8-.8 4.6-4.8 1.5-8 2-15 3.5-18 1.5-3 3.5-5 4.5-9 1.5-7 0-14-5-16-4-1.6-7 .2-9.5 1.4-1.4.7-2.6 1-4 1s-2.6-.3-4-1C16 4.2 13 2.4 9 4z"/>
+    <path d="M17 26c1 8 2 16 3.2 23M29 26c-1 8-2 16-3.2 23" stroke-width="1.3" opacity=".55"/>
+  </svg>
+  <h1 id="home">Endodontic Archive</h1>
+  <p class="tag">Ask a question — every answer comes from the reading list, cited as (Author, year).</p>
+  <form class="search" id="form" role="search" autocomplete="off">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="text" enterkeyhint="search" placeholder="e.g. What percentage of periapical lesions are cysts?" aria-label="Search the archive" autofocus>
+    <button type="submit"><span>Search</span><svg style="display:none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+  <div class="chips" id="chips"></div>
+  <div class="stats" id="stats">Loading the archive…</div>
+</header>
+
+<main class="wrap" id="main">
+  <div class="bar">
+    <div class="summary" id="summary"></div>
+    <div class="tools">
+      <select class="sort" id="sort" aria-label="Sort">
+        <option value="rel">Most relevant</option>
+        <option value="new">Newest first</option>
+        <option value="old">Oldest first</option>
+      </select>
+      <button class="btn-s" id="copyAll" title="Copy all citations">Copy citations</button>
+    </div>
+  </div>
+  <div class="filters" id="weeks"></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="answers">Answers</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="articles">By article</button>
+  </div>
+  <section id="cited" class="cited" hidden><h3>Articles that answer this</h3><div class="list" id="citedList"></div></section>
+  <section id="out"></section>
+</main>
+
+<footer id="foot"></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+{ // site header: same language and labels as the home page
+  const T = {ar:{nav_cases:"الحالات",nav_articles:"الشروح",nav_tools:"الأدوات",nav_archive:"الأرشيف",nav_about:"نبذة",nav_contact:"تواصل"},
+             en:{nav_cases:"Cases",nav_articles:"Articles",nav_tools:"Tools",nav_archive:"Archive",nav_about:"About",nav_contact:"Contact"}};
+  let lang = "ar"; try { const v = localStorage.getItem("lang"); if (v === "ar" || v === "en") lang = v; } catch(e) {}
+  const top = document.querySelector(".top"), btn = document.getElementById("langBtn");
+  const apply = () => {
+    top.dir = lang === "ar" ? "rtl" : "ltr"; top.lang = lang;
+    top.querySelectorAll("[data-k]").forEach(a => { if (T[lang][a.dataset.k]) a.textContent = T[lang][a.dataset.k]; });
+    btn.textContent = lang === "ar" ? "EN" : "عربي";
+  };
+  const get = n => fetch("../content/" + n + ".json", {cache:"no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  Promise.all([get("labels"), get("site")]).then(([lb, site]) => {
+    for (const lg of ["ar","en"]) for (const k in T[lg]) { const v = lb[k+"_"+lg]; if (typeof v === "string" && v.trim()) T[lg][k] = v.trim(); }
+    if (site.languages === "ar" || site.languages === "en") { lang = site.languages; btn.hidden = true; }   // same language lock as the home page
+    apply();
+  });
+  btn.addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("lang", lang); } catch(e) {} apply(); });
+  apply();
+}
+</script>
+<script>
+(() => {
+"use strict";
+const INDEX_URL = "data/index.json";
+const DRIVE_VIEW = id => `https://drive.google.com/file/d/${id}/view`;
+const EXAMPLES = [
+  "incidence of radicular cysts",
+  "Do periapical cysts heal after root canal treatment?",
+  "endotoxin and clinical symptoms",
+  "success rate of endodontic microsurgery",
+  "implant versus root canal treatment survival",
+  "T lymphocytes in periapical lesions",
+  "factors affecting retreatment outcome",
+];
+
+/* ------------------------------------------------------------------ text processing */
+const STOP = new Set(("a an the and or of to in on for with without by at from as is are was were be been being this that these those it its into than then there their they them we our you your he she his her not no nor but if so such can could may might will would shall should do does did done have has had what which who whom whose when where why how whether about over under between among per vs versus also both each other more most less least very much many any some all only same own just via upon within while after before during again further once here out up down off whereas thus however therefore et al fig figs table tables i e g ie eg p n").split(" "));
+
+const SYN_WORDS = {
+  percentage:["incidence","prevalence","frequency","proportion"], percent:["incidence","prevalence","frequency"],
+  incidence:["prevalence","frequency"], prevalence:["incidence","frequency"], frequency:["incidence","prevalence"],
+  rate:["incidence","success"], healing:["repair"], radiolucency:["lesion"],
+};
+const SYN = {
+  lps:["lipopolysaccharid","endotoxin"], lipopolysaccharid:["lps","endotoxin"], endotoxin:["lps","lipopolysaccharid"],
+  periradicular:["periapical"], periapical:["periradicular"],
+  apicoectomi:["apical","surgeri","resection"], microsurgeri:["surgeri"],
+  rct:["root","canal","treatment"], nsrct:["nonsurgical","root","canal"], retreat:["retreatment"], retreatment:["retreat"],
+  mta:["mineral","trioxid","aggreg"], cbct:["cone","beam"], il:["interleukin"], interleukin:["il"],
+  tnf:["tumor","necrosi","factor"], pge2:["prostaglandin"], prostaglandin:["pge2"],
+  ig:["immunoglobulin"], immunoglobulin:["ig","antibodi"], antibodi:["immunoglobulin"],
+  granuloma:["granulomat"], cyst:["cystic"], cystic:["cyst"], heal:["repair"], repair:["heal"],
+  outcom:["success","prognosi"], success:["outcom","surviv"], surviv:["success","retent"], prognosi:["outcom"],
+  failur:["fail","unsuccess"], fail:["failur"], implant:["implant"], lesion:["radiolucen"], radiolucen:["lesion"],
+  tooth:["teeth"], teeth:["tooth"], bacteria:["bacteri","microbi"], bacteri:["bacteria","microbi"], microbi:["bacteri"],
+};
+
+function initSyn(){ for (const [k, v] of Object.entries(SYN_WORDS)){ const sk = stem(k); SYN[sk] = [...new Set([...(SYN[sk]||[]), ...v.map(stem)])]; } }
+function stem(w){
+  if (w.length <= 3) return w;
+  w = w.replace(/'s$/,"");
+  const irregular = {teeth:"tooth", women:"woman", men:"man", children:"child", data:"data", criteria:"criteria", bacteria:"bacteria", analyses:"analysi", diagnoses:"diagnosi", prognoses:"prognosi", necroses:"necrosi"};
+  if (irregular[w]) return irregular[w];
+  if (/ies$/.test(w) && w.length > 4) w = w.slice(0,-3) + "y";
+  else if (/sses$/.test(w)) w = w.slice(0,-2);
+  else if (/(us|ss|is)$/.test(w)) {}
+  else if (/s$/.test(w)) w = w.slice(0,-1);
+  if (/(ational)$/.test(w)) w = w.replace(/ational$/,"ate");
+  else if (/(ization)$/.test(w)) w = w.replace(/ization$/,"ize");
+  else if (/(ations?)$/.test(w) && w.length > 7) w = w.replace(/ations?$/,"ate");
+  else if (/(ness|ment|ingly|edly)$/.test(w) && w.length > 7) w = w.replace(/(ness|ment|ingly|edly)$/,"");
+  else if (/ing$/.test(w) && w.length > 5) w = w.slice(0,-3);
+  else if (/ed$/.test(w) && w.length > 4) w = w.slice(0,-2);
+  else if (/ly$/.test(w) && w.length > 5) w = w.slice(0,-2);
+  if (/(y|e|i)$/.test(w) && w.length > 4) w = w.slice(0,-1);
+  return w;
+}
+const TOKEN_RE = /[a-z0-9]+(?:[-'][a-z0-9]+)*/g;
+function tokens(s){
+  const out = [];
+  for (const m of s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g,"").matchAll(TOKEN_RE)){
+    for (const part of m[0].split(/[-']/)) { if (part && !STOP.has(part)) out.push(stem(part)); }
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ index */
+let IDX = null, DOCS = [], SENTS = [], POST = new Map(), SLEN = null, AVG = 0, DOCTF = [], DOCLEN = [], AVGD = 0, WEEKS = [];
+async function load(){
+  initSyn();
+  const r = await fetch(INDEX_URL, {cache:"no-cache"});
+  if (!r.ok) throw new Error("index not found");
+  IDX = await r.json();
+  DOCS = IDX.docs; SENTS = IDX.sents;
+  SLEN = new Uint16Array(SENTS.length);
+  DOCTF = DOCS.map(() => new Map()); DOCLEN = DOCS.map(() => 0);
+  let total = 0;
+  for (let i = 0; i < SENTS.length; i++){
+    const [d,, text] = SENTS[i];
+    const toks = tokens(text);
+    SLEN[i] = toks.length; total += toks.length; DOCLEN[d] += toks.length;
+    const seen = new Map();
+    for (const t of toks) seen.set(t, (seen.get(t) || 0) + 1);
+    for (const [t, c] of seen){
+      let p = POST.get(t); if (!p){ p = []; POST.set(t, p); }
+      p.push(i, c);
+      DOCTF[d].set(t, (DOCTF[d].get(t) || 0) + c);
+    }
+  }
+  // titles count too (boost)
+  DOCS.forEach((doc, d) => { for (const t of tokens(doc.title || "")) DOCTF[d].set(t, (DOCTF[d].get(t) || 0) + 3); });
+  AVG = total / Math.max(1, SENTS.length);
+  AVGD = DOCLEN.reduce((a,b)=>a+b,0) / Math.max(1, DOCS.length);
+  WEEKS = [...new Set(DOCS.map(d => d.week).filter(Boolean))].sort((a,b)=> (parseInt(a.replace(/\D/g,""))||0) - (parseInt(b.replace(/\D/g,""))||0));
+}
+
+/* ------------------------------------------------------------------ search */
+function parseQuery(q){
+  const phrases = [...q.matchAll(/"([^"]+)"/g)].map(m => m[1].toLowerCase().trim()).filter(Boolean);
+  const terms = [...new Set(tokens(q.replace(/"/g," ")))];
+  const expanded = new Map();
+  for (const t of terms) expanded.set(t, 1);
+  for (const t of terms) for (const s of (SYN[t] || [])) if (!expanded.has(s)) expanded.set(s, 0.45);
+  return {terms, expanded, phrases};
+}
+function idf(df, N){ return Math.log(1 + (N - df + 0.5) / (df + 0.5)); }
+
+function search(q){
+  const {terms, expanded, phrases} = parseQuery(q);
+  if (!terms.length && !phrases.length) return null;
+  const N = SENTS.length, k1 = 1.2, b = 0.72;
+  const score = new Map(), hits = new Map();
+  for (const [t, w] of expanded){
+    const p = POST.get(t); if (!p) continue;
+    const id = idf(p.length / 2, N) * w;
+    const base = terms.indexOf(t);
+    for (let j = 0; j < p.length; j += 2){
+      const i = p[j], tf = p[j+1];
+      const s = id * (tf * (k1 + 1)) / (tf + k1 * (1 - b + b * SLEN[i] / AVG));
+      score.set(i, (score.get(i) || 0) + s);
+      const key = base >= 0 ? t : (SYN[t] || []).find(x => terms.includes(x)) || terms.find(x => (SYN[x]||[]).includes(t)) || t;
+      let h = hits.get(i); if (!h){ h = new Set(); hits.set(i, h); } h.add(key);
+    }
+  }
+  // document-level relevance (is the whole paper about this?)
+  const docIdf = new Map();
+  for (const [t] of expanded){ let df = 0; for (let d = 0; d < DOCS.length; d++) if (DOCTF[d].has(t)) df++; docIdf.set(t, idf(df, DOCS.length)); }
+  const docScore = DOCS.map((_, d) => {
+    let s = 0;
+    for (const [t, w] of expanded){
+      const tf = DOCTF[d].get(t); if (!tf) continue;
+      s += w * docIdf.get(t) * (tf * 2.2) / (tf + 1.2 * (0.25 + 0.75 * DOCLEN[d] / AVGD));
+    }
+    return s;
+  });
+  const maxDoc = Math.max(1e-9, ...docScore);
+  const wantsNumber = /\b(percent|percentage|%|how many|how often|incidence|prevalence|frequency|rate|rates|proportion)\b/i.test(q);
+  const nT = Math.max(1, terms.length);
+  const need = nT >= 4 ? Math.ceil(nT * 0.5) : nT === 3 ? 2 : 1;
+  let res = [];
+  for (const [i, s] of score){
+    const h = hits.get(i); const cov = h.size / nT;
+    const text = SENTS[i][2].toLowerCase();
+    if (phrases.length && !phrases.every(ph => text.includes(ph))) continue;
+    if (h.size < need && !phrases.length) continue;
+    const d = SENTS[i][0];
+    const len = SENTS[i][2].length;
+    const lenPen = len < 70 ? 0.8 : len > 420 ? 0.85 : 1;
+    const raw = SENTS[i][2];
+    const caption = /^(fig(ure)?s?\.?\s*\d|table\s+[\dIVX]+)/i.test(raw) ? 0.6 : 1;
+    const numBoost = wantsNumber && /\d\s*(%|per\s?cent)/i.test(raw) ? 1.3 : 1;
+    const final = ((s * (0.55 + 0.9 * cov * cov) + 2.2 * docScore[d] / maxDoc) * lenPen * caption * numBoost) + (phrases.length ? 2 : 0);
+    res.push({i, d, s: final, cov});
+  }
+  if (!res.length && phrases.length){ // phrase only search
+    SENTS.forEach((x, i) => { if (phrases.every(ph => x[2].toLowerCase().includes(ph))) res.push({i, d:x[0], s:1, cov:1}); });
+  }
+  res.sort((a, b) => b.s - a.s);
+  return {res, terms, expanded, phrases, docScore};
+}
+
+/* ------------------------------------------------------------------ rendering */
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function highlight(text, expanded, phrases){
+  let html = esc(text).replace(/[A-Za-zÀ-ž0-9]+(?:[-'][A-Za-z0-9]+)*/g, w => {
+    const parts = w.split(/[-']/);
+    const hit = parts.some(p => { const s = stem(p.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g,"")); return !STOP.has(p.toLowerCase()) && expanded.has(s); });
+    return hit ? `<mark>${w}</mark>` : w;
+  });
+  return html;
+}
+const citeHTML = d => `<a class="cite" data-doc="${d}" href="#">(${esc(DOCS[d].cite)})</a>`;
+
+let state = {q:"", tab:"answers", sort:"rel", weeks:new Set(), shown:25, last:null};
+
+function filtered(res){
+  let r = res;
+  if (state.weeks.size) r = r.filter(x => state.weeks.has(DOCS[x.d].week));
+  return r;
+}
+function sortDocs(list){
+  if (state.sort === "new") list.sort((a,b)=> (DOCS[b.d].year||0)-(DOCS[a.d].year||0) || b.s-a.s);
+  else if (state.sort === "old") list.sort((a,b)=> (DOCS[a.d].year||9999)-(DOCS[b.d].year||9999) || b.s-a.s);
+  return list;
+}
+function groupByDoc(res){
+  const g = new Map();
+  for (const x of res){ let e = g.get(x.d); if (!e){ e = {d:x.d, s:0, items:[]}; g.set(x.d, e); } e.items.push(x); }
+  for (const e of g.values()){ e.s = e.items[0].s + 0.25 * (e.items[1]?.s || 0) + 0.1 * Math.min(e.items.length, 10); }
+  return [...g.values()].sort((a,b) => b.s - a.s);
+}
+
+function render(){
+  const r = state.last; const out = $("#out");
+  if (!r){ out.innerHTML = ""; return; }
+  const res = filtered(r.res);
+  const groups = groupByDoc(res);
+  const nDocs = groups.length;
+  $("#summary").innerHTML = res.length
+    ? `<b>${res.length.toLocaleString()}</b> passages from <b>${nDocs}</b> article${nDocs===1?"":"s"}`
+    : "";
+  // weeks filter
+  $("#weeks").innerHTML = WEEKS.length > 1 ? `<span class="lbl">Week</span>` + WEEKS.map(w => `<button class="f" data-week="${esc(w)}" aria-pressed="${state.weeks.has(w)}">${esc(w.replace(/^week\s*/i,""))}</button>`).join("") : "";
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === state.tab));
+
+  if (!res.length){
+    $("#cited").hidden = true;
+    out.innerHTML = `<div class="empty">No passage matches “${esc(state.q)}”.<small>Try fewer or different words — e.g. use “cyst” instead of a full sentence, or remove quotation marks.</small></div>`;
+    return;
+  }
+  // cited list: top articles in relevance order, (Author, year; ...)
+  const topS = groups.length ? groups[0].s : 0;
+  const topDocs = groups.filter(g => g.s >= topS * 0.45).slice(0, 12).map(g => g.d);
+  const sortedTop = state.sort === "rel" ? topDocs : topDocs.slice().sort((a,b)=> state.sort==="new" ? (DOCS[b].year||0)-(DOCS[a].year||0) : (DOCS[a].year||0)-(DOCS[b].year||0));
+  $("#citedList").innerHTML = "(" + sortedTop.map(d => `<a href="#" data-doc="${d}">${esc(DOCS[d].cite)}</a>`).join("; ") + ")";
+  $("#cited").hidden = false;
+
+  if (state.tab === "answers"){
+    // diversity: max 3 sentences per article, skip near-duplicates
+    const per = new Map(), seen = new Set(), list = [];
+    for (const x of res){
+      const c = per.get(x.d) || 0; if (c >= 3) continue;
+      const key = SENTS[x.i][2].slice(0, 80).toLowerCase(); if (seen.has(key)) continue;
+      per.set(x.d, c + 1); seen.add(key); list.push(x);
+    }
+    sortDocs(list);
+    const show = list.slice(0, state.shown);
+    out.innerHTML = show.map(x => {
+      const [d, page, text] = SENTS[x.i]; const doc = DOCS[d];
+      return `<article class="ans">
+        <p>${highlight(text, r.expanded, r.phrases)} ${citeHTML(d)}</p>
+        <div class="meta"><span class="t" title="${esc(doc.title||"")}">${esc(doc.title||doc.name)}</span>
+          <span>p. ${page}</span>${doc.week?`<span class="pill">${esc(doc.week)}</span>`:""}
+          <button data-ctx="${x.i}">Context</button>
+          <a href="${DRIVE_VIEW(doc.id)}" target="_blank" rel="noopener">Open PDF ↗</a>
+          <button data-copy="${d}">Copy citation</button></div>
+      </article>`;
+    }).join("") + (list.length > state.shown ? `<button class="more" id="more">Show more answers (${list.length - state.shown})</button>` : "");
+  } else {
+    const gl = groups.slice();
+    if (state.sort !== "rel") gl.sort((a,b)=> state.sort==="new" ? (DOCS[b.d].year||0)-(DOCS[a.d].year||0) : (DOCS[a.d].year||9999)-(DOCS[b.d].year||9999));
+    const show = gl.slice(0, state.shown);
+    out.innerHTML = show.map(g => {
+      const doc = DOCS[g.d];
+      const items = g.items.slice(0, 3).map(x => `<li>${highlight(SENTS[x.i][2], r.expanded, r.phrases)}<small>p. ${SENTS[x.i][1]}</small></li>`).join("");
+      return `<article class="art">
+        <div class="head"><a href="#" class="c" data-doc="${g.d}">(${esc(doc.cite)})</a><span class="n">${g.items.length} matching passage${g.items.length===1?"":"s"}</span></div>
+        <div class="ti">${esc(doc.title || doc.name)}</div>
+        <div class="jr">${esc([doc.journal, doc.year, doc.week].filter(Boolean).join(" · "))}</div>
+        <ul>${items}</ul>
+        <div class="acts"><a href="${DRIVE_VIEW(doc.id)}" target="_blank" rel="noopener">Open PDF ↗</a><button data-doc="${g.d}">All passages</button><button data-copy="${g.d}">Copy citation</button></div>
+      </article>`;
+    }).join("") + (gl.length > state.shown ? `<button class="more" id="more">Show more articles (${gl.length - state.shown})</button>` : "");
+  }
+}
+
+function openDoc(d, focusI){
+  const doc = DOCS[d]; const r = state.last;
+  const mine = r ? filtered(r.res).filter(x => x.d === d).slice(0, 12) : [];
+  $("#drawer").innerHTML = `<button class="x" aria-label="Close">×</button>
+    <div class="c">(${esc(doc.cite)})</div>
+    <div class="ti">${esc(doc.title || doc.name)}</div>
+    ${doc.authors ? `<div class="au">${esc(doc.authors)}</div>` : ""}
+    <div class="jr">${esc([doc.journal, doc.year, doc.week, doc.pages ? doc.pages + " pages" : ""].filter(Boolean).join(" · "))}</div>
+    ${doc.ref ? `<div class="ref">${esc(doc.ref)}</div>` : ""}
+    <div class="row"><a class="primary" href="${DRIVE_VIEW(doc.id)}" target="_blank" rel="noopener">Open PDF ↗</a>
+      <button data-copy="${d}">Copy (Author, year)</button>${doc.ref ? `<button data-copyref="${d}">Copy full reference</button>` : ""}</div>
+    ${mine.length ? `<h4>Passages matching “${esc(state.q)}”</h4><ul>${mine.map(x => `<li>${highlight(SENTS[x.i][2], r.expanded, r.phrases)} <small style="color:var(--faint);font-family:var(--sans);font-size:12px">p. ${SENTS[x.i][1]}</small></li>`).join("")}</ul>` : ""}`;
+  document.body.classList.add("drawer-open");
+  $("#drawer").setAttribute("aria-hidden","false");
+}
+function openContext(i){
+  const [d, page] = SENTS[i]; const r = state.last;
+  const ctx = []; for (let k = Math.max(0, i - 3); k <= Math.min(SENTS.length - 1, i + 3); k++) if (SENTS[k][0] === d) ctx.push(k);
+  const doc = DOCS[d];
+  $("#drawer").innerHTML = `<button class="x" aria-label="Close">×</button>
+    <div class="c">(${esc(doc.cite)})</div><div class="ti">${esc(doc.title || doc.name)}</div>
+    <div class="jr">Page ${page} · ${esc(doc.journal || "")}</div>
+    <h4>In context</h4>
+    <p style="font-size:16px;line-height:1.75">${ctx.map(k => k === i ? `<span style="background:var(--accent-soft)">${highlight(SENTS[k][2], r.expanded, r.phrases)}</span>` : `<span style="color:var(--muted)">${esc(SENTS[k][2])}</span>`).join(" ")} ${citeHTML(d)}</p>
+    <div class="row"><a class="primary" href="${DRIVE_VIEW(doc.id)}" target="_blank" rel="noopener">Open PDF ↗ (p. ${page})</a><button data-doc="${d}">About this article</button></div>`;
+  document.body.classList.add("drawer-open");
+}
+function closeDrawer(){ document.body.classList.remove("drawer-open"); $("#drawer").setAttribute("aria-hidden","true"); }
+
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove("show"), 1600); }
+async function copy(text){ try { await navigator.clipboard.writeText(text); } catch { const a = document.createElement("textarea"); a.value = text; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); } toast("Copied: " + (text.length > 60 ? text.slice(0,57) + "…" : text)); }
+
+/* ------------------------------------------------------------------ wiring */
+function run(q, push = true){
+  q = q.trim(); state.q = q; state.shown = 25;
+  $("#q").value = q;
+  if (!q){ document.body.classList.remove("results"); state.last = null; if (push) { try { history.pushState({}, "", location.pathname); } catch {} } return; }
+  document.body.classList.add("results");
+  if (push) { try { history.pushState({q}, "", "?q=" + encodeURIComponent(q)); } catch {} }
+  document.title = q + " — Endodontic Archive";
+  if (!IDX){ $("#summary").textContent = "Loading the archive…"; return; }
+  state.last = search(q); render(); window.scrollTo(0, 0);
+}
+$("#form").addEventListener("submit", e => { e.preventDefault(); $("#q").blur(); run($("#q").value); });
+$("#home").addEventListener("click", () => { if (document.body.classList.contains("results")) run("", true); });
+$("#chips").innerHTML = EXAMPLES.map(x => `<button class="chip" type="button">${esc(x)}</button>`).join("");
+$("#chips").addEventListener("click", e => { if (e.target.classList.contains("chip")) run(e.target.textContent); });
+$("#sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => { state.tab = t.dataset.tab; state.shown = 25; render(); }));
+$("#copyAll").addEventListener("click", () => { const list = $("#citedList").textContent; if (list) copy(list); });
+$("#scrim").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); if (e.key === "/" && document.activeElement !== $("#q")){ e.preventDefault(); $("#q").focus(); } });
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-doc],[data-copy],[data-copyref],[data-week],[data-ctx],#more,.x");
+  if (!el) return;
+  if (el.id === "more"){ state.shown += 25; render(); return; }
+  if (el.classList.contains("x")){ closeDrawer(); return; }
+  if (el.dataset.week){ const w = el.dataset.week; state.weeks.has(w) ? state.weeks.delete(w) : state.weeks.add(w); render(); return; }
+  e.preventDefault();
+  if (el.dataset.copy) copy(`(${DOCS[+el.dataset.copy].cite})`);
+  else if (el.dataset.copyref) copy(DOCS[+el.dataset.copyref].ref);
+  else if (el.dataset.ctx) openContext(+el.dataset.ctx);
+  else if (el.dataset.doc) openDoc(+el.dataset.doc);
+});
+window.addEventListener("popstate", () => run(new URLSearchParams(location.search).get("q") || "", false));
+
+load().then(() => {
+  const years = DOCS.map(d => d.year).filter(Boolean);
+  $("#stats").innerHTML = `<b>${DOCS.length}</b> articles · <b>${SENTS.length.toLocaleString()}</b> searchable passages · ${Math.min(...years)}–${Math.max(...years)}`;
+  const upd = IDX.generated ? new Date(IDX.generated) : null;
+  $("#foot").textContent = upd ? `Index updated ${upd.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})} · new PDFs added to the Drive folder appear automatically` : "";
+  const q = new URLSearchParams(location.search).get("q");
+  if (q) run(q, false);
+}).catch(err => {
+  $("#stats").textContent = "Could not load the archive index (data/index.json).";
+  console.error(err);
+});
+})();
+</script>
+</body>
+</html>

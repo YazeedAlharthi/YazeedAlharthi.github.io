@@ -100,6 +100,8 @@ collections:
           - {name: nav_articles_en, label: "القائمة العلوية: الشروح (English)", widget: string, required: false}
           - {name: nav_tools_ar, label: "القائمة العلوية: الأدوات (عربي)", widget: string, required: false}
           - {name: nav_tools_en, label: "القائمة العلوية: الأدوات (English)", widget: string, required: false}
+          - {name: nav_archive_ar, label: "القائمة العلوية: الأرشيف (عربي)", widget: string, required: false}
+          - {name: nav_archive_en, label: "القائمة العلوية: الأرشيف (English)", widget: string, required: false}
           - {name: nav_about_ar, label: "القائمة العلوية: نبذة (عربي)", widget: string, required: false}
           - {name: nav_about_en, label: "القائمة العلوية: نبذة (English)", widget: string, required: false}
           - {name: nav_contact_ar, label: "القائمة العلوية: تواصل (عربي)", widget: string, required: false}

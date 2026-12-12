@@ -1,6 +1,6 @@
 {
 const T = {
-  ar: {nav_cases:"الحالات",nav_articles:"الشروح",nav_tools:"الأدوات",nav_about:"نبذة",nav_contact:"تواصل",
+  ar: {nav_cases:"الحالات",nav_articles:"الشروح",nav_tools:"الأدوات",nav_archive:"الأرشيف",nav_about:"نبذة",nav_contact:"تواصل",
     cta_cases:"تصفّح الحالات",cta_articles:"اقرأ الشروح",cases_h:"الحالات السريرية",articles_h:"شروح علمية",
     tools_h:"أدوات ومراجع",about_h:"نبذة",contact_h:"تواصل",search:"ابحث في الحالات…",all:"الكل",
     privacy_note:"جميع الحالات منشورة بموافقة المرضى وبعد إخفاء ما يدل على هويتهم.",
@@ -9,7 +9,7 @@ const T = {
     empty_cases:"لم تُضف حالات بعد.",empty_articles:"لم تُضف شروح بعد.",empty_tools:"لم تُضف أدوات بعد.",
     sample:"مثال تجريبي",open:"فتح",email:"البريد",phone:"الجوال",whatsapp:"واتساب",instagram:"إنستغرام",x:"إكس",linkedin:"لينكدإن",location:"الموقع",
     loadErr:"تعذّر تحميل المحتوى."},
-  en: {nav_cases:"Cases",nav_articles:"Articles",nav_tools:"Tools",nav_about:"About",nav_contact:"Contact",
+  en: {nav_cases:"Cases",nav_articles:"Articles",nav_tools:"Tools",nav_archive:"Archive",nav_about:"About",nav_contact:"Contact",
     cta_cases:"Browse cases",cta_articles:"Read articles",cases_h:"Clinical cases",articles_h:"Explanations",
     tools_h:"Tools & references",about_h:"About",contact_h:"Contact",search:"Search cases…",all:"All",
     privacy_note:"All cases are shared with patient consent and with identifying details removed.",

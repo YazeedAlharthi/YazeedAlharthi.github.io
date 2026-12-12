@@ -1,24 +1,24 @@
 {
   "items": [
     {
-      "sample": true,
       "title_ar": "متى يحتاج السن إلى علاج عصب؟",
       "title_en": "When does a tooth need a root canal?",
       "date": "2026-11-05",
       "summary_ar": "علامات تدل على تضرر عصب السن، ومتى يكفي الحشو العادي.",
       "summary_en": "Signs that the nerve is affected, and when a simple filling is enough.",
       "body_ar": "يحتاج السن غالبًا إلى علاج العصب عندما يصل التسوس أو الكسر إلى اللب.\n\n## علامات شائعة\n- ألم يستمر بعد شرب البارد أو الحار\n- ألم يوقظك من النوم\n- تورّم في اللثة حول السن\n\nالتشخيص النهائي يكون بالفحص والأشعة.",
-      "body_en": "A tooth usually needs root-canal treatment when decay or a fracture reaches the pulp.\n\n## Common signs\n- Pain that lingers after hot or cold\n- Pain that wakes you at night\n- Swelling of the gum near the tooth\n\nThe final diagnosis rests on examination and radiographs."
+      "body_en": "A tooth usually needs root-canal treatment when decay or a fracture reaches the pulp.\n\n## Common signs\n- Pain that lingers after hot or cold\n- Pain that wakes you at night\n- Swelling of the gum near the tooth\n\nThe final diagnosis rests on examination and radiographs.",
+      "sample": false
     },
     {
-      "sample": true,
       "title_ar": "نظام ترقيم الأسنان FDI ببساطة",
       "title_en": "The FDI tooth-numbering system, simply",
       "date": "2026-09-18",
       "summary_ar": "كيف يُسمّى كل سن برقمين: الربع ثم موقع السن.",
       "summary_en": "How each tooth gets two digits: the quadrant, then the position.",
       "body_ar": "الرقم الأول هو الربع: ١ العلوي الأيمن، ٢ العلوي الأيسر، ٣ السفلي الأيسر، ٤ السفلي الأيمن.\n\nالرقم الثاني موقع السن من الخط الأوسط: ١ القاطع الأوسط حتى ٨ ضرس العقل.\n\nمثال: **٣٦** هو الضرس الأول السفلي الأيسر.",
-      "body_en": "The first digit is the quadrant: 1 upper right, 2 upper left, 3 lower left, 4 lower right.\n\nThe second digit is the position from the midline: 1 central incisor up to 8 third molar.\n\nExample: **36** is the lower-left first molar."
+      "body_en": "The first digit is the quadrant: 1 upper right, 2 upper left, 3 lower left, 4 lower right.\n\nThe second digit is the position from the midline: 1 central incisor up to 8 third molar.\n\nExample: **36** is the lower-left first molar.",
+      "sample": false
     }
   ]
 }

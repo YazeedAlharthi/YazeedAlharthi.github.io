@@ -143,6 +143,36 @@
   .drawer li{font-size:15.5px;line-height:1.7;margin-bottom:10px}
   .drawer ul{padding-left:18px}
 
+
+  .mode{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
+  .mode button{border:0;background:none;padding:7px 16px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer}
+  .mode button[aria-pressed=true]{background:var(--ink);color:var(--on)}
+  .tools{flex-wrap:wrap}
+  .summary{margin:12px 0 2px}
+  .fix{font-size:13px;color:var(--accent);min-height:0}
+  .fix:empty{display:none}
+  .short,.nums{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px 14px;margin:16px 0 18px}
+  .short h3,.nums h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600;font-family:var(--sans)}
+  .short ol{margin:0;padding-left:22px}
+  .short li{padding:6px 0 12px;border-bottom:1px solid var(--line)}
+  .short li:last-child{border-bottom:0}
+  .short li::marker{color:var(--accent);font-weight:600}
+  .short p{margin:0;font-size:16.5px;line-height:1.7}
+  .linkb{border:0;background:none;color:var(--accent);font-weight:600;font-size:14px;cursor:pointer;padding:8px 0 2px}
+  .nt{display:grid;gap:0}
+  .nr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+  .nr:first-child{border-top:0}
+  .nc .cite{font-size:15px}
+  .nv{font-weight:600;font-size:16px;color:var(--ink)}
+  .ns{font-size:13px;color:var(--muted)}
+  .nq{grid-column:1/-1;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .wh{font-size:11.5px;color:var(--faint);white-space:nowrap}
+  .art blockquote{margin:12px 0 0;padding:4px 0 4px 14px;border-left:2px solid var(--accent-soft);font-size:15.5px;line-height:1.75}
+  .art blockquote .nb, .ctxp .nb{color:var(--muted)}
+  .art blockquote footer{font-size:11.5px;color:var(--faint);margin-top:4px}
+  .ctxp{font-size:16px;line-height:1.75}.ctxp .on{background:var(--accent-soft)}
+  .drawer li small{color:var(--faint);font-size:11.5px;margin-left:4px}
+  @media(max-width:640px){.bar{flex-direction:column;align-items:stretch}.mode{align-self:flex-start}.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tools>*{font-size:12.5px;padding:7px 6px;text-align:center}.nr{grid-template-columns:minmax(0,1fr) auto}.ns{grid-column:1/-1;margin-top:-2px}}
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--on);padding:10px 16px;border-radius:10px;font-size:13.5px;opacity:0;transition:all .2s;z-index:30;pointer-events:none}
   .toast.show{opacity:1;transform:translateX(-50%)}
   footer.credit{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:34px 16px 36px;margin-top:10px}
@@ -199,21 +229,22 @@
 
 <main class="wrap" id="main">
   <div class="bar">
-    <div class="summary" id="summary"></div>
+    <div class="mode" role="group" aria-label="Answer length">
+      <button type="button" data-mode="short" aria-pressed="true">Short</button>
+      <button type="button" data-mode="long" aria-pressed="false">Detailed</button>
+    </div>
     <div class="tools">
       <select class="sort" id="sort" aria-label="Sort">
         <option value="rel">Most relevant</option>
         <option value="new">Newest first</option>
         <option value="old">Oldest first</option>
       </select>
-      <button class="btn-s" id="copyAll" title="Copy all citations">Copy citations</button>
+      <button class="btn-s" id="copyAnswer" type="button">Copy answer</button>
+      <button class="btn-s" id="copyRefs" type="button">Copy references</button>
     </div>
   </div>
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" aria-selected="true" data-tab="answers">Answers</button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="articles">By article</button>
-  </div>
-  <section id="cited" class="cited" hidden><h3>Articles that answer this</h3><div class="list" id="citedList"></div></section>
+  <div class="summary" id="summary"></div>
+  <div class="fix" id="fix"></div>
   <section id="out"></section>
 </main>
 
@@ -256,27 +287,6 @@ const INDEX_URL = "data/index.json";
 
 /* ------------------------------------------------------------------ text processing */
 const STOP = new Set(("a an the and or of to in on for with without by at from as is are was were be been being this that these those it its into than then there their they them we our you your he she his her not no nor but if so such can could may might will would shall should do does did done have has had what which who whom whose when where why how whether about over under between among per vs versus also both each other more most less least very much many any some all only same own just via upon within while after before during again further once here out up down off whereas thus however therefore et al fig figs table tables i e g ie eg p n").split(" "));
-
-const SYN_WORDS = {
-  percentage:["incidence","prevalence","frequency","proportion"], percent:["incidence","prevalence","frequency"],
-  incidence:["prevalence","frequency"], prevalence:["incidence","frequency"], frequency:["incidence","prevalence"],
-  rate:["incidence","success"], healing:["repair"], radiolucency:["lesion"],
-};
-const SYN = {
-  lps:["lipopolysaccharid","endotoxin"], lipopolysaccharid:["lps","endotoxin"], endotoxin:["lps","lipopolysaccharid"],
-  periradicular:["periapical"], periapical:["periradicular"],
-  apicoectomi:["apical","surgeri","resection"], microsurgeri:["surgeri"],
-  rct:["root","canal","treatment"], nsrct:["nonsurgical","root","canal"], retreat:["retreatment"], retreatment:["retreat"],
-  mta:["mineral","trioxid","aggreg"], cbct:["cone","beam"], il:["interleukin"], interleukin:["il"],
-  tnf:["tumor","necrosi","factor"], pge2:["prostaglandin"], prostaglandin:["pge2"],
-  ig:["immunoglobulin"], immunoglobulin:["ig","antibodi"], antibodi:["immunoglobulin"],
-  granuloma:["granulomat"], cyst:["cystic"], cystic:["cyst"], heal:["repair"], repair:["heal"],
-  outcom:["success","prognosi"], success:["outcom","surviv"], surviv:["success","retent"], prognosi:["outcom"],
-  failur:["fail","unsuccess"], fail:["failur"], implant:["implant"], lesion:["radiolucen"], radiolucen:["lesion"],
-  tooth:["teeth"], teeth:["tooth"], bacteria:["bacteri","microbi"], bacteri:["bacteria","microbi"], microbi:["bacteri"],
-};
-
-function initSyn(){ for (const [k, v] of Object.entries(SYN_WORDS)){ const sk = stem(k); SYN[sk] = [...new Set([...(SYN[sk]||[]), ...v.map(stem)])]; } }
 function stem(w){
   if (w.length <= 3) return w;
   w = w.replace(/'s$/,"");
@@ -296,19 +306,84 @@ function stem(w){
   if (/(y|e|i)$/.test(w) && w.length > 4) w = w.slice(0,-1);
   return w;
 }
+
+/* Equivalent terms (abbreviations, synonyms). Each line is one group; any member found in a
+   question also searches the other members. Edit freely - plain words, stemming is automatic. */
+const GROUPS = [
+  "mta | mineral trioxide aggregate",
+  "cbct | cone beam computed tomography | cone-beam",
+  "rct | root canal treatment | root canal therapy | endodontic treatment | endodontic therapy",
+  "nsrct | nonsurgical root canal treatment | nonsurgical endodontic treatment | initial treatment",
+  "retreatment | re-treatment | retreat | orthograde retreatment | nonsurgical retreatment | secondary root canal treatment",
+  "apicoectomy | apical surgery | periapical surgery | periradicular surgery | endodontic surgery | root-end resection | surgical endodontic",
+  "microsurgery | endodontic microsurgery | microsurgical",
+  "root-end filling | retrograde filling | root end filling | retrofilling",
+  "resurgery | re-surgery | re-operation",
+  "periapical | periradicular",
+  "apical periodontitis | periapical lesion | periapical radiolucency | periapical pathosis | periradicular lesion",
+  "lesion | radiolucency | pathosis | rarefaction",
+  "cyst | cystic",
+  "pocket cyst | bay cyst",
+  "granuloma | granulomatous",
+  "endotoxin | lps | lipopolysaccharide",
+  "il | interleukin",
+  "tnf | tumor necrosis factor",
+  "pge2 | prostaglandin",
+  "ig | immunoglobulin | antibody",
+  "t cell | t lymphocyte",
+  "b cell | b lymphocyte | plasma cell",
+  "nk | natural killer",
+  "pmn | neutrophil | polymorphonuclear",
+  "macrophage | monocyte",
+  "mmp | matrix metalloproteinase",
+  "treg | regulatory t cell",
+  "th17 | t helper 17",
+  "success | healed | healing | favourable | favorable",
+  "failure | failed | unsuccessful | persistent",
+  "survival | retention | retained | survived",
+  "outcome | prognosis",
+  "factor | predictor | prognostic | variable",
+  "implant | single tooth implant | implant-supported",
+  "fpd | fixed partial denture | bridge",
+  "gp | gutta-percha | gutta percha",
+  "caoh | calcium hydroxide",
+  "naocl | sodium hypochlorite | hypochlorite",
+  "chx | chlorhexidine",
+  "vrf | vertical root fracture",
+  "pdl | periodontal ligament",
+  "pai | periapical index",
+  "pain | symptom | symptomatic | tenderness",
+  "sinus tract | fistula",
+  "percentage | percent | incidence | prevalence | frequency | proportion",
+  "epithelial rests | malassez",
+  "bacteria | bacterial | microbial | microorganism",
+  "general practitioner | general dentist | practitioner",
+  "endodontist | specialist",
+  "student | undergraduate",
+  "magnification | microscope | loupes",
+  "tooth | teeth",
+];
+const SEC_NAME = {a:"Abstract", i:"Introduction", m:"Methods", r:"Results", d:"Discussion", c:"Conclusion"};
+const SEC_W = {a:1.25, r:1.2, c:1.35, d:1.0, i:0.8, m:0.72};
+let GROUP_STEMS = [];
+
 const TOKEN_RE = /[a-z0-9]+(?:[-'][a-z0-9]+)*/g;
+const fold = s => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
 function tokens(s){
   const out = [];
-  for (const m of s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g,"").matchAll(TOKEN_RE)){
+  for (const m of fold(s).matchAll(TOKEN_RE)){
     for (const part of m[0].split(/[-']/)) { if (part && !STOP.has(part)) out.push(stem(part)); }
   }
   return out;
+}
+function initGroups(){
+  GROUP_STEMS = GROUPS.map(g => g.split("|").map(x => tokens(x.trim())).filter(x => x.length));
 }
 
 /* ------------------------------------------------------------------ index */
 let IDX = null, DOCS = [], SENTS = [], POST = new Map(), SLEN = null, AVG = 0, DOCTF = [], DOCLEN = [], AVGD = 0;
 async function load(){
-  initSyn();
+  initGroups();
   const r = await fetch(INDEX_URL, {cache:"no-cache"});
   if (!r.ok) throw new Error("index not found");
   IDX = await r.json();
@@ -328,203 +403,291 @@ async function load(){
       DOCTF[d].set(t, (DOCTF[d].get(t) || 0) + c);
     }
   }
-  // titles count too (boost)
   DOCS.forEach((doc, d) => { for (const t of tokens(doc.title || "")) DOCTF[d].set(t, (DOCTF[d].get(t) || 0) + 3); });
   AVG = total / Math.max(1, SENTS.length);
   AVGD = DOCLEN.reduce((a,b)=>a+b,0) / Math.max(1, DOCS.length);
+}
+const sec = i => (SENTS[i][3] || "")[0] || "";
+const cited = i => (SENTS[i][3] || "").includes("x");
+
+/* ------------------------------------------------------------------ spelling */
+function lev(a, b, max){
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({length: b.length + 1}, (_, j) => j);
+  for (let i = 1; i <= a.length; i++){
+    const cur = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++){
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function correct(term){
+  if (POST.has(term) || term.length < 4 || /\d/.test(term)) return term;
+  const max = term.length >= 7 ? 2 : 1;
+  let best = null, bestDf = 0, bestD = 9;
+  for (const [t, p] of POST){
+    if (Math.abs(t.length - term.length) > max || t[0] !== term[0] && max === 1) continue;
+    const d = lev(term, t, max);
+    if (d <= max && (d < bestD || (d === bestD && p.length > bestDf))){ best = t; bestDf = p.length; bestD = d; }
+  }
+  return best && bestDf >= 4 ? best : term;
 }
 
 /* ------------------------------------------------------------------ search */
 function parseQuery(q){
   const phrases = [...q.matchAll(/"([^"]+)"/g)].map(m => m[1].toLowerCase().trim()).filter(Boolean);
-  const terms = [...new Set(tokens(q.replace(/"/g," ")))];
-  const expanded = new Map();
-  for (const t of terms) expanded.set(t, 1);
-  for (const t of terms) for (const s of (SYN[t] || [])) if (!expanded.has(s)) expanded.set(s, 0.45);
-  return {terms, expanded, phrases};
+  const raw = [...new Set(tokens(q.replace(/"/g, " ")))];
+  const fixes = [];
+  const terms = raw.map(t => { const c = correct(t); if (c !== t) fixes.push([t, c]); return c; });
+  const uniq = [...new Set(terms)];
+  const expanded = new Map();              // stem -> {w, c (concept = query term)}
+  const put = (t, w, c) => { const e = expanded.get(t); if (!e || e.w < w) expanded.set(t, {w, c}); };
+  for (const t of uniq) put(t, 1, t);
+  for (const g of GROUP_STEMS){
+    const hit = g.find(member => member.every(s => uniq.includes(s)));
+    if (!hit) continue;
+    const concept = hit[0];
+    for (const member of g) if (member !== hit) for (const s of member) put(s, member.length > 1 ? 0.4 : 0.55, concept);
+  }
+  return {terms: uniq, expanded, phrases, fixes};
 }
 function idf(df, N){ return Math.log(1 + (N - df + 0.5) / (df + 0.5)); }
+const NUM_RE = /\d\s*(%|per\s?cent|percent)/i;
+const WANTS_NUM = /\b(percent|percentage|%|how many|how much|how often|incidence|prevalence|frequency|rates?|proportion|success rate|survival rate|number)\b/i;
 
 function search(q){
-  const {terms, expanded, phrases} = parseQuery(q);
+  const {terms, expanded, phrases, fixes} = parseQuery(q);
   if (!terms.length && !phrases.length) return null;
   const N = SENTS.length, k1 = 1.2, b = 0.72;
   const score = new Map(), hits = new Map();
-  for (const [t, w] of expanded){
+  for (const [t, {w, c}] of expanded){
     const p = POST.get(t); if (!p) continue;
     const id = idf(p.length / 2, N) * w;
-    const base = terms.indexOf(t);
     for (let j = 0; j < p.length; j += 2){
       const i = p[j], tf = p[j+1];
-      const s = id * (tf * (k1 + 1)) / (tf + k1 * (1 - b + b * SLEN[i] / AVG));
-      score.set(i, (score.get(i) || 0) + s);
-      const key = base >= 0 ? t : (SYN[t] || []).find(x => terms.includes(x)) || terms.find(x => (SYN[x]||[]).includes(t)) || t;
-      let h = hits.get(i); if (!h){ h = new Set(); hits.set(i, h); } h.add(key);
+      score.set(i, (score.get(i) || 0) + id * (tf * (k1 + 1)) / (tf + k1 * (1 - b + b * SLEN[i] / AVG)));
+      let h = hits.get(i); if (!h){ h = new Set(); hits.set(i, h); } h.add(c);
     }
   }
-  // document-level relevance (is the whole paper about this?)
   const docIdf = new Map();
   for (const [t] of expanded){ let df = 0; for (let d = 0; d < DOCS.length; d++) if (DOCTF[d].has(t)) df++; docIdf.set(t, idf(df, DOCS.length)); }
   const docScore = DOCS.map((_, d) => {
     let s = 0;
-    for (const [t, w] of expanded){
-      const tf = DOCTF[d].get(t); if (!tf) continue;
-      s += w * docIdf.get(t) * (tf * 2.2) / (tf + 1.2 * (0.25 + 0.75 * DOCLEN[d] / AVGD));
-    }
+    for (const [t, {w}] of expanded){ const tf = DOCTF[d].get(t); if (tf) s += w * docIdf.get(t) * (tf * 2.2) / (tf + 1.2 * (0.25 + 0.75 * DOCLEN[d] / AVGD)); }
     return s;
   });
   const maxDoc = Math.max(1e-9, ...docScore);
-  const wantsNumber = /\b(percent|percentage|%|how many|how often|incidence|prevalence|frequency|rate|rates|proportion)\b/i.test(q);
+  const wantsNumber = WANTS_NUM.test(q);
   const nT = Math.max(1, terms.length);
   const need = nT >= 4 ? Math.ceil(nT * 0.5) : nT === 3 ? 2 : 1;
-  let res = [];
+  const res = [];
   for (const [i, s] of score){
     const h = hits.get(i); const cov = h.size / nT;
-    const text = SENTS[i][2].toLowerCase();
-    if (phrases.length && !phrases.every(ph => text.includes(ph))) continue;
-    if (h.size < need && !phrases.length) continue;
-    const d = SENTS[i][0];
-    const len = SENTS[i][2].length;
-    const lenPen = len < 70 ? 0.8 : len > 420 ? 0.85 : 1;
     const raw = SENTS[i][2];
+    if (phrases.length && !phrases.every(ph => raw.toLowerCase().includes(ph))) continue;
+    if (h.size < need && !phrases.length) continue;
+    const d = SENTS[i][0], len = raw.length;
+    const lenPen = len < 70 ? 0.8 : len > 420 ? 0.85 : 1;
     const caption = /^(fig(ure)?s?\.?\s*\d|table\s+[\dIVX]+)/i.test(raw) ? 0.6 : 1;
-    const numBoost = wantsNumber && /\d\s*(%|per\s?cent)/i.test(raw) ? 1.3 : 1;
-    const final = ((s * (0.55 + 0.9 * cov * cov) + 2.2 * docScore[d] / maxDoc) * lenPen * caption * numBoost) + (phrases.length ? 2 : 0);
+    const numBoost = wantsNumber && NUM_RE.test(raw) ? 1.3 : 1;
+    const secW = SEC_W[sec(i)] || 1;
+    const own = cited(i) ? 0.7 : 1;
+    const final = (s * (0.55 + 0.9 * cov * cov) + 2.2 * docScore[d] / maxDoc) * lenPen * caption * numBoost * secW * own + (phrases.length ? 2 : 0);
     res.push({i, d, s: final, cov});
   }
-  if (!res.length && phrases.length){ // phrase only search
-    SENTS.forEach((x, i) => { if (phrases.every(ph => x[2].toLowerCase().includes(ph))) res.push({i, d:x[0], s:1, cov:1}); });
-  }
+  if (!res.length && phrases.length) SENTS.forEach((x, i) => { if (phrases.every(ph => x[2].toLowerCase().includes(ph))) res.push({i, d: x[0], s: 1, cov: 1}); });
   res.sort((a, b) => b.s - a.s);
-  return {res, terms, expanded, phrases, docScore};
+  return {res, terms, expanded, phrases, fixes, wantsNumber};
+}
+
+/* ------------------------------------------------------------------ answer building */
+const isCaption = t => /^(fig(ure)?s?\.?\s*\d|table\s+[\dIVX]+)/i.test(t);
+const isAim = t => /^in this (article|paper|study|report),? we (present|describe|report|review)|^an? (forest|funnel) plot|\bintent of this study\b|^aims?\b|^objectives?\b|^purpose\b|\b(aims?|purpose|objectives?|goal)\s+of\s+(this|the\s+present|the|our)\s+(study|investigation|paper|review|work|trial|report)\b|^(this|the present)\s+(study|investigation|paper|review)\s+(aimed|was\s+designed|was\s+undertaken|evaluated|investigated)|\bwas\s+(sought|performed|undertaken)\.?$/i.test(t);
+const isTableJunk = t => { const w = t.split(/\s+/); const caps = w.filter(x => /^[A-Z][a-z]/.test(x)).length;
+  if (/(?:\b\d+(?:\.\d+)?%?\s+){5,}/.test(t)) return true;           // a run of table numbers
+  return w.length > 6 && caps / w.length > 0.28 && !/[.;:]\s/.test(t.slice(0, -1)); };
+function shortAnswer(r){
+  const out = [], used = new Set(); if (!r.res.length) return out;
+  const top = r.res[0].s;
+  for (const pass of [0, 1]){                         // pass 0: strict, pass 1: relaxed if too few
+    for (const x of r.res){
+      if (out.length >= 5) break;
+      if (used.has(x.d) || x.s < top * (pass ? 0.25 : 0.35)) continue;
+      const t = SENTS[x.i][2];
+      if (isCaption(t) || isTableJunk(t) || t.length < 50) continue;
+      if (!pass && (cited(x.i) || isAim(t) || sec(x.i) === "m" || x.cov < 0.5)) continue;
+      used.add(x.d); out.push(x);
+    }
+    if (out.length >= 3) break;
+  }
+  return out;
+}
+function groupByDoc(res){
+  const g = new Map();
+  for (const x of res){ let e = g.get(x.d); if (!e){ e = {d: x.d, s: 0, items: []}; g.set(x.d, e); } e.items.push(x); }
+  for (const e of g.values()) e.s = e.items[0].s + 0.25 * (e.items[1]?.s || 0) + 0.1 * Math.min(e.items.length, 10);
+  return [...g.values()].sort((a, b) => b.s - a.s);
+}
+/* a passage = the matching sentence plus its neighbours in the same article and section */
+function passages(items, max = 2){
+  const out = [], taken = new Set();
+  for (const x of items){
+    if (out.length >= max) break;
+    if (taken.has(x.i) || isCaption(SENTS[x.i][2])) continue;
+    const d = x.d, s0 = sec(x.i), ids = [x.i];
+    const ok = k => k >= 0 && k < SENTS.length && SENTS[k][0] === d && sec(k) === s0 && !taken.has(k) && SENTS[k][2].length > 30;
+    if (ok(x.i - 1)) ids.unshift(x.i - 1);
+    if (ok(x.i + 1)) ids.push(x.i + 1);
+    ids.forEach(k => taken.add(k));
+    out.push({main: x.i, ids});
+  }
+  return out;
+}
+/* numbers table: percentages + sample size from the best sentences, one row per article */
+const SAMPLE_RE = /(?:n\s*=\s*(\d[\d,]*))|(\d{1,3}(?:,\d{3})+|\d{2,5})\s+(?:[a-z\-]+\s+){0,2}?(cases|teeth|lesions|patients|specimens|biopsies|biopsy specimens|roots|subjects|implants|molars|samples|restorations|procedures|studies)\b/i;
+function numbersTable(r){
+  const rows = [], used = new Set(); if (!r.res.length) return rows;
+  const top = r.res[0].s;
+  for (const x of r.res){
+    if (rows.length >= 8) break;
+    if (used.has(x.d) || x.s < top * 0.3 || cited(x.i) || sec(x.i) === "m") continue;
+    if (r.terms.length >= 2 && x.cov < 0.66) continue;
+    const t = SENTS[x.i][2];
+    if (isCaption(t) || isTableJunk(t) || isAim(t)) continue;
+    const PCT = /(?:(\d+(?:\.\d+)?)\s*(?:%|per\s?cent|percent)?\s*(?:to|–|-)\s*)?(\d+(?:\.\d+)?)\s*(?:%|per\s?cent|percent)/gi;
+    const vals = [...t.matchAll(PCT)].filter(m => +m[2] <= 100).map(m => (m[1] ? m[1] + "–" : "") + m[2] + "%");
+    if (!vals.length) continue;
+    const sm = t.match(SAMPLE_RE);
+    const sample = sm ? (sm[1] ? "n = " + sm[1] : sm[2] + " " + sm[3]) : "";
+    used.add(x.d);
+    rows.push({x, vals: [...new Set(vals)].slice(0, 3).join(", "), sample});
+  }
+  return rows;
 }
 
 /* ------------------------------------------------------------------ rendering */
 const $ = s => document.querySelector(s);
-const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function highlight(text, expanded, phrases){
-  let html = esc(text).replace(/[A-Za-zÀ-ž0-9]+(?:[-'][A-Za-z0-9]+)*/g, w => {
-    const parts = w.split(/[-']/);
-    const hit = parts.some(p => { const s = stem(p.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g,"")); return !STOP.has(p.toLowerCase()) && expanded.has(s); });
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function highlight(text, expanded){
+  return esc(text).replace(/[A-Za-zÀ-ž0-9]+(?:[-'][A-Za-z0-9]+)*/g, w => {
+    const hit = w.split(/[-']/).some(p => !STOP.has(p.toLowerCase()) && expanded.has(stem(fold(p))));
     return hit ? `<mark>${w}</mark>` : w;
   });
-  return html;
 }
 const citeHTML = d => `<a class="cite" data-doc="${d}" href="#">(${esc(DOCS[d].cite)})</a>`;
+const where = i => `${SEC_NAME[sec(i)] ? SEC_NAME[sec(i)] + " · " : ""}p. ${SENTS[i][1]}`;
 
-let state = {q:"", tab:"answers", sort:"rel", shown:25, last:null};
-
-function filtered(res){
-  let r = res;
-  return r;
-}
-function sortDocs(list){
-  if (state.sort === "new") list.sort((a,b)=> (DOCS[b.d].year||0)-(DOCS[a.d].year||0) || b.s-a.s);
-  else if (state.sort === "old") list.sort((a,b)=> (DOCS[a.d].year||9999)-(DOCS[b.d].year||9999) || b.s-a.s);
+let state = {q: "", mode: "short", sort: "rel", shown: 10, last: null, view: null};
+function byYear(list, key){
+  if (state.sort === "new") list.sort((a, b) => (DOCS[key(b)].year || 0) - (DOCS[key(a)].year || 0));
+  else if (state.sort === "old") list.sort((a, b) => (DOCS[key(a)].year || 9999) - (DOCS[key(b)].year || 9999));
   return list;
-}
-function groupByDoc(res){
-  const g = new Map();
-  for (const x of res){ let e = g.get(x.d); if (!e){ e = {d:x.d, s:0, items:[]}; g.set(x.d, e); } e.items.push(x); }
-  for (const e of g.values()){ e.s = e.items[0].s + 0.25 * (e.items[1]?.s || 0) + 0.1 * Math.min(e.items.length, 10); }
-  return [...g.values()].sort((a,b) => b.s - a.s);
 }
 
 function render(){
-  const r = state.last; const out = $("#out");
+  const r = state.last, out = $("#out");
   if (!r){ out.innerHTML = ""; return; }
-  const res = filtered(r.res);
-  const groups = groupByDoc(res);
-  const nDocs = groups.length;
-  $("#summary").innerHTML = res.length
-    ? `<b>${res.length.toLocaleString()}</b> passages from <b>${nDocs}</b> article${nDocs===1?"":"s"}`
-    : "";
-  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === state.tab));
-
-  if (!res.length){
-    $("#cited").hidden = true;
-    out.innerHTML = `<div class="empty">No passage matches “${esc(state.q)}”.<small>Try fewer or different words — e.g. use “cyst” instead of a full sentence, or remove quotation marks.</small></div>`;
-    return;
+  document.querySelectorAll(".mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === state.mode));
+  const groups = groupByDoc(r.res);
+  $("#summary").innerHTML = r.res.length ? `<b>${r.res.length.toLocaleString()}</b> passages from <b>${groups.length}</b> article${groups.length === 1 ? "" : "s"}` : "";
+  $("#fix").innerHTML = r.fixes.length ? `Showing results for <b>${esc(r.fixes.map(f => f[1]).join(", "))}</b> (corrected spelling)` : "";
+  if (!r.res.length){
+    out.innerHTML = `<div class="empty">No passage matches “${esc(state.q)}”.<small>Try fewer or different words — e.g. “cyst” instead of a full sentence, or remove quotation marks.</small></div>`;
+    state.view = null; return;
   }
-  // cited list: top articles in relevance order, (Author, year; ...)
-  const topS = groups.length ? groups[0].s : 0;
-  const topDocs = groups.filter(g => g.s >= topS * 0.45).slice(0, 12).map(g => g.d);
-  const sortedTop = state.sort === "rel" ? topDocs : topDocs.slice().sort((a,b)=> state.sort==="new" ? (DOCS[b].year||0)-(DOCS[a].year||0) : (DOCS[a].year||0)-(DOCS[b].year||0));
-  $("#citedList").innerHTML = "(" + sortedTop.map(d => `<a href="#" data-doc="${d}">${esc(DOCS[d].cite)}</a>`).join("; ") + ")";
-  $("#cited").hidden = false;
+  const table = numbersTable(r);
+  const showTable = table.length >= 2 && (r.wantsNumber || table.length >= 3);
+  const tableHTML = showTable ? `<section class="nums"><h3>Numbers reported</h3>
+    <div class="nt">${byYear(table.slice(), row => row.x.d).map(row => `<div class="nr">
+      <div class="nc">${citeHTML(row.x.d)}</div><div class="nv">${esc(row.vals)}</div><div class="ns">${esc(row.sample)}</div>
+      <div class="nq">${highlight(SENTS[row.x.i][2], r.expanded)} <span class="wh">${where(row.x.i)}</span></div></div>`).join("")}</div></section>` : "";
 
-  if (state.tab === "answers"){
-    // diversity: max 3 sentences per article, skip near-duplicates
-    const per = new Map(), seen = new Set(), list = [];
-    for (const x of res){
-      const c = per.get(x.d) || 0; if (c >= 3) continue;
-      const key = SENTS[x.i][2].slice(0, 80).toLowerCase(); if (seen.has(key)) continue;
-      per.set(x.d, c + 1); seen.add(key); list.push(x);
-    }
-    sortDocs(list);
-    const show = list.slice(0, state.shown);
-    out.innerHTML = show.map(x => {
-      const [d, page, text] = SENTS[x.i]; const doc = DOCS[d];
-      return `<article class="ans">
-        <p>${highlight(text, r.expanded, r.phrases)} ${citeHTML(d)}</p>
-        <div class="meta"><span class="t" title="${esc(doc.title||"")}">${esc(doc.title||"")}</span>
-          <span>p. ${page}</span>
-          <button data-ctx="${x.i}">Context</button>
-          <button data-copy="${d}">Copy citation</button></div>
-      </article>`;
-    }).join("") + (list.length > state.shown ? `<button class="more" id="more">Show more answers (${list.length - state.shown})</button>` : "");
+  if (state.mode === "short"){
+    const items = byYear(shortAnswer(r), x => x.d);
+    state.view = {kind: "short", items: items.map(x => ({ids: [x.i], d: x.d}))};
+    out.innerHTML = `<section class="short"><h3>Short answer</h3><ol>${items.map(x => `<li>
+        <p>${highlight(SENTS[x.i][2], r.expanded)} ${citeHTML(x.d)}</p>
+        <div class="meta"><span>${where(x.i)}</span><button data-ctx="${x.i}">Context</button></div></li>`).join("")}</ol>
+        <button class="linkb" data-mode-switch="long">See the detailed answer →</button></section>${tableHTML}`;
   } else {
-    const gl = groups.slice();
-    if (state.sort !== "rel") gl.sort((a,b)=> state.sort==="new" ? (DOCS[b.d].year||0)-(DOCS[a.d].year||0) : (DOCS[a.d].year||9999)-(DOCS[b.d].year||9999));
+    const gl = byYear(groups.slice(), g => g.d);
     const show = gl.slice(0, state.shown);
-    out.innerHTML = show.map(g => {
-      const doc = DOCS[g.d];
-      const items = g.items.slice(0, 3).map(x => `<li>${highlight(SENTS[x.i][2], r.expanded, r.phrases)}<small>p. ${SENTS[x.i][1]}</small></li>`).join("");
+    state.view = {kind: "long", items: []};
+    out.innerHTML = tableHTML + show.map(g => {
+      const doc = DOCS[g.d], ps = passages(g.items);
+      ps.forEach(p => state.view.items.push({ids: p.ids, d: g.d}));
       return `<article class="art">
-        <div class="head"><a href="#" class="c" data-doc="${g.d}">(${esc(doc.cite)})</a><span class="n">${g.items.length} matching passage${g.items.length===1?"":"s"}</span></div>
+        <div class="head"><a href="#" class="c" data-doc="${g.d}">(${esc(doc.cite)})</a><span class="n">${g.items.length} matching passage${g.items.length === 1 ? "" : "s"}</span></div>
         <div class="ti">${esc(doc.title || "")}</div>
         <div class="jr">${esc([doc.journal, doc.year].filter(Boolean).join(" · "))}</div>
-        <ul>${items}</ul>
-        <div class="acts"><button data-doc="${g.d}">All passages</button><button data-copy="${g.d}">Copy citation</button></div>
+        ${ps.map(p => `<blockquote>${p.ids.map(k => k === p.main ? highlight(SENTS[k][2], r.expanded) : `<span class="nb">${esc(SENTS[k][2])}</span>`).join(" ")}
+          <footer>${where(p.main)}${cited(p.main) ? ` · <i>reports another study</i>` : ""}</footer></blockquote>`).join("")}
+        <div class="acts"><button data-doc="${g.d}">All passages (${g.items.length})</button><button data-copy="${g.d}">Copy citation</button></div>
       </article>`;
     }).join("") + (gl.length > state.shown ? `<button class="more" id="more">Show more articles (${gl.length - state.shown})</button>` : "");
   }
 }
 
-function openDoc(d, focusI){
-  const doc = DOCS[d]; const r = state.last;
-  const mine = r ? filtered(r.res).filter(x => x.d === d).slice(0, 12) : [];
+/* ------------------------------------------------------------------ copy answer / references */
+function vancouver(doc){
+  if (doc.ref) return doc.ref.replace(/\s+/g, " ").trim();
+  return [doc.authors, doc.title, doc.journal, doc.year].filter(Boolean).join(". ") + ".";
+}
+function referencesFor(docIds){
+  return docIds.map((d, k) => `${k + 1}. ${vancouver(DOCS[d])}`).join("\n");
+}
+function answerText(){
+  const v = state.view; if (!v) return "";
+  const docs = [...new Set(v.items.map(x => x.d))];
+  const lines = v.items.map(x => "• " + x.ids.map(k => SENTS[k][2]).join(" ") + ` (${DOCS[x.d].cite})`);
+  return `Q: ${state.q}\n\n${lines.join("\n\n")}\n\nReferences\n${referencesFor(docs)}`;
+}
+function referencesText(){
+  const v = state.view; if (!v) return "";
+  return referencesFor([...new Set(v.items.map(x => x.d))]);
+}
+
+/* ------------------------------------------------------------------ drawer */
+function openDoc(d){
+  const doc = DOCS[d], r = state.last;
+  const mine = r ? r.res.filter(x => x.d === d).slice(0, 12) : [];
   $("#drawer").innerHTML = `<button class="x" aria-label="Close">×</button>
     <div class="c">(${esc(doc.cite)})</div>
     <div class="ti">${esc(doc.title || "")}</div>
     ${doc.authors ? `<div class="au">${esc(doc.authors)}</div>` : ""}
     <div class="jr">${esc([doc.journal, doc.year, doc.pages ? doc.pages + " pages" : ""].filter(Boolean).join(" · "))}</div>
-    ${doc.ref ? `<div class="ref">${esc(doc.ref)}</div>` : ""}
-    <div class="row"><button data-copy="${d}">Copy (Author, year)</button>${doc.ref ? `<button data-copyref="${d}">Copy full reference</button>` : ""}</div>
-    ${mine.length ? `<h4>Passages matching “${esc(state.q)}”</h4><ul>${mine.map(x => `<li>${highlight(SENTS[x.i][2], r.expanded, r.phrases)} <small style="color:var(--faint);font-family:var(--sans);font-size:12px">p. ${SENTS[x.i][1]}</small></li>`).join("")}</ul>` : ""}`;
+    <div class="ref">${esc(vancouver(doc))}</div>
+    <div class="row"><button data-copy="${d}">Copy (Author, year)</button><button data-copyref="${d}">Copy reference</button></div>
+    ${mine.length ? `<h4>Passages matching “${esc(state.q)}”</h4><ul>${mine.map(x => `<li>${highlight(SENTS[x.i][2], r.expanded)} <small>${where(x.i)}</small></li>`).join("")}</ul>` : ""}`;
   document.body.classList.add("drawer-open");
-  $("#drawer").setAttribute("aria-hidden","false");
+  $("#drawer").setAttribute("aria-hidden", "false");
 }
 function openContext(i){
-  const [d, page] = SENTS[i]; const r = state.last;
+  const [d] = SENTS[i], r = state.last, doc = DOCS[d];
   const ctx = []; for (let k = Math.max(0, i - 3); k <= Math.min(SENTS.length - 1, i + 3); k++) if (SENTS[k][0] === d) ctx.push(k);
-  const doc = DOCS[d];
   $("#drawer").innerHTML = `<button class="x" aria-label="Close">×</button>
     <div class="c">(${esc(doc.cite)})</div><div class="ti">${esc(doc.title || "")}</div>
-    <div class="jr">Page ${page} · ${esc(doc.journal || "")}</div>
+    <div class="jr">${where(i)} · ${esc(doc.journal || "")}</div>
     <h4>In context</h4>
-    <p style="font-size:16px;line-height:1.75">${ctx.map(k => k === i ? `<span style="background:var(--accent-soft)">${highlight(SENTS[k][2], r.expanded, r.phrases)}</span>` : `<span style="color:var(--muted)">${esc(SENTS[k][2])}</span>`).join(" ")} ${citeHTML(d)}</p>
+    <p class="ctxp">${ctx.map(k => k === i ? `<span class="on">${highlight(SENTS[k][2], r.expanded)}</span>` : `<span class="nb">${esc(SENTS[k][2])}</span>`).join(" ")} ${citeHTML(d)}</p>
     <div class="row"><button data-doc="${d}">About this article</button></div>`;
   document.body.classList.add("drawer-open");
 }
-function closeDrawer(){ document.body.classList.remove("drawer-open"); $("#drawer").setAttribute("aria-hidden","true"); }
-
-function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove("show"), 1600); }
-async function copy(text){ try { await navigator.clipboard.writeText(text); } catch { const a = document.createElement("textarea"); a.value = text; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); } toast("Copied: " + (text.length > 60 ? text.slice(0,57) + "…" : text)); }
+function closeDrawer(){ document.body.classList.remove("drawer-open"); $("#drawer").setAttribute("aria-hidden", "true"); }
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1800); }
+async function copy(text, label){
+  try { await navigator.clipboard.writeText(text); }
+  catch { const a = document.createElement("textarea"); a.value = text; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
+  toast(label || ("Copied: " + (text.length > 60 ? text.slice(0, 57) + "…" : text)));
+}
 
 /* ------------------------------------------------------------------ wiring */
 function run(q, push = true){
-  q = q.trim(); state.q = q; state.shown = 25;
+  q = q.trim(); state.q = q; state.shown = 10;
   $("#q").value = q;
   if (!q){ document.body.classList.remove("results"); state.last = null; if (push) { try { history.pushState({}, "", location.pathname); } catch {} } return; }
   document.body.classList.add("results");
@@ -536,18 +699,19 @@ function run(q, push = true){
 $("#form").addEventListener("submit", e => { e.preventDefault(); $("#q").blur(); run($("#q").value); });
 $("#home").addEventListener("click", () => { if (document.body.classList.contains("results")) run("", true); });
 $("#sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
-document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => { state.tab = t.dataset.tab; state.shown = 25; render(); }));
-$("#copyAll").addEventListener("click", () => { const list = $("#citedList").textContent; if (list) copy(list); });
+$("#copyAnswer").addEventListener("click", () => { const t = answerText(); if (t) copy(t, "Answer copied with references"); });
+$("#copyRefs").addEventListener("click", () => { const t = referencesText(); if (t) copy(t, "References copied (Vancouver)"); });
 $("#scrim").addEventListener("click", closeDrawer);
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); if (e.key === "/" && document.activeElement !== $("#q")){ e.preventDefault(); $("#q").focus(); } });
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-doc],[data-copy],[data-copyref],[data-ctx],#more,.x");
+  const el = e.target.closest("[data-doc],[data-copy],[data-copyref],[data-ctx],[data-mode],[data-mode-switch],#more,.x");
   if (!el) return;
-  if (el.id === "more"){ state.shown += 25; render(); return; }
+  if (el.id === "more"){ state.shown += 10; render(); return; }
   if (el.classList.contains("x")){ closeDrawer(); return; }
   e.preventDefault();
-  if (el.dataset.copy) copy(`(${DOCS[+el.dataset.copy].cite})`);
-  else if (el.dataset.copyref) copy(DOCS[+el.dataset.copyref].ref);
+  if (el.dataset.mode || el.dataset.modeSwitch){ state.mode = el.dataset.mode || el.dataset.modeSwitch; state.shown = 10; render(); if (el.dataset.modeSwitch) window.scrollTo(0, 0); }
+  else if (el.dataset.copy) copy(`(${DOCS[+el.dataset.copy].cite})`);
+  else if (el.dataset.copyref) copy(vancouver(DOCS[+el.dataset.copyref]));
   else if (el.dataset.ctx) openContext(+el.dataset.ctx);
   else if (el.dataset.doc) openDoc(+el.dataset.doc);
 });
@@ -557,7 +721,7 @@ load().then(() => {
   const years = DOCS.map(d => d.year).filter(Boolean);
   $("#stats").innerHTML = `<b>${DOCS.length}</b> articles · <b>${SENTS.length.toLocaleString()}</b> searchable passages · ${Math.min(...years)}–${Math.max(...years)}`;
   const upd = IDX.generated ? new Date(IDX.generated) : null;
-  $("#foot").textContent = upd ? `Index updated ${upd.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})}` : "";
+  $("#foot").textContent = upd ? `Index updated ${upd.toLocaleDateString(undefined, {year: "numeric", month: "short", day: "numeric"})}` : "";
   const q = new URLSearchParams(location.search).get("q");
   if (q) run(q, false);
 }).catch(err => {

@@ -130,6 +130,82 @@ def drop_reference_section(pages):
         seen += len(p)
     return pages
 
+# ----------------------------------------------------------------------------- sections
+
+# a = abstract, i = introduction/background, m = methods, r = results, d = discussion, c = conclusion
+HEADINGS = [
+    (r"discussion\s+and\s+conclusions?", "d"), (r"summary\s+and\s+conclusions?", "c"),
+    (r"conclusions?|clinical\s+(?:significance|relevance|implications?)|concluding\s+remarks", "c"),
+    (r"abstract", "a"), (r"summary", "s"),
+    (r"introduction|background|literature\s+review|review\s+of\s+(?:the\s+)?literature", "i"),
+    (r"aims?|objectives?|purpose|aim\s+of\s+the\s+study", "o"),
+    (r"materials?\s+and\s+methods?|patients\s+and\s+methods?|methods?|methodology|study\s+design|experimental\s+procedures?", "m"),
+    (r"results?|findings", "r"),
+    (r"discussion|comment", "d"),
+]
+HEAD_RE = re.compile(r"^\s*(?:[IVX]+\.|\d{1,2}\.?)?\s*(" + "|".join(h for h, _ in HEADINGS) + r")\b\s*[:.\-–]?\s*(.*)$", re.I)
+
+def heading_code(line, state):
+    m = HEAD_RE.match(line)
+    if not m:
+        return None, line
+    word, rest = m.group(1), m.group(2)
+    is_upper = word.upper() == word and len(word) > 3
+    has_colon = bool(re.match(r"^\s*(?:[IVX]+\.|\d{1,2}\.?)?\s*" + re.escape(word) + r"\s*[:.]", line, re.I))
+    short = len(rest.split()) <= 2
+    if not (is_upper or has_colon or short):
+        return None, line              # e.g. a title "Results of apicoectomy of ..."
+    code = next(c for h, c in HEADINGS if re.fullmatch(h, word, re.I))
+    in_abstract = state["sec"] == "a" and not state["intro_seen"]
+    if code == "s":                    # "Summary" = abstract at the start, conclusion at the end
+        code = "a" if not state["intro_seen"] else "c"
+    if code == "o":
+        code = "a" if in_abstract else "i"
+    if in_abstract and code in ("m", "r", "c") and has_colon:
+        code = "a"                     # structured abstract: "Results: ..."
+    if code == "i":
+        state["intro_seen"] = True
+    if code in ("m", "r", "d"):
+        state["intro_seen"] = True
+    return code, rest
+
+def sectioned_sentences(pages):
+    """Yield (page number, section code, sentence) in reading order."""
+    state = {"sec": "a", "intro_seen": False}
+    for pi, page in enumerate(pages):
+        segs, cur = [], []
+        for line in page.split("\n"):
+            code, rest = heading_code(line, state) if len(line) < 400 else (None, line)
+            if code:
+                if cur:
+                    segs.append((state["sec"], "\n".join(cur)))
+                cur = [rest] if rest.strip() else []
+                state["sec"] = code
+            else:
+                cur.append(line)
+        if cur:
+            segs.append((state["sec"], "\n".join(cur)))
+        for sec, text in segs:
+            for s in split_sentences(text):
+                yield pi + 1, sec, s
+
+CITE_OTHER = re.compile(
+    r"\bet\s*al\b|[a-z]etal\.?\s*\(\d"                         # Nair et al. / glued "Nairetal.(7)"
+    r"|[A-Za-z%]\s?\(\d{1,3}\)(?=[\s.,;:]|$)"                  # "... 55% (7)." single numbered reference
+    r"|[a-z][,.]?\d{1,2}(?:\s?[\-–,]\s?\d{1,2})+(?=[\s.,;]|$)"      # superscripts glued: "reports,1-6"
+    r"|\b(?:previous|earlier|other|several|many|recent)\s+(?:reports|studies|investigations|investigators|authors)\b"
+    r"|\b[A-Z][a-zà-ž]{2,}'?\s+(?:and\s+(?:co-?workers|associates|colleagues)\s+)?(?:reported|found|showed|observed|noted|demonstrated|stated|concluded)\b"
+    r"|\b[A-Z][a-zà-ž'’\-]+(?:\s+(?:and|&)\s+[A-Z][a-zà-ž'’\-]+)?,?\s*\(?(?:19|20)\d{2}[a-z]?\)?"   # Simon 1980 / (Shear 1992)
+    r"|\b[A-Z][a-zà-ž'’\-]{2,}\s*\(\d{1,3}(?:\s*[,–\-]\s*\d{1,3})*\)"   # Bhaskar (1)
+    r"|\[\d{1,3}(?:\s*[,–\-]\s*\d{1,3})*\]"                    # [12]
+    r"|\((?:\d{1,3}\s*[,–\-]\s*)+\d{1,3}\)"                    # (3, 7, 12)
+    r"|(?:studies|authors|investigators|reports?|others)\s*\(?\d{1,3}\)?(?=[\s,.;])"
+    r"|\b(?:reported|found|showed|observed|demonstrated|described)\b[^.]{0,40}\(\d{1,3}\)"
+)
+
+def cites_other(s):
+    return bool(CITE_OTHER.search(s))
+
 # ----------------------------------------------------------------------------- references list parsing
 
 REF_START = re.compile(r"(?:(?<=\s)|^)(\d{1,2})\\?\.\s+(?=(?:(?:von|van|de|del|der|da|di|du|le|la|dos|das|ten|ter)\s+)?[A-ZÀ-Ž][A-Za-zÀ-ž'’\-]+(?:[ \-][A-Za-zÀ-ž'’\-]+){0,2}\s+(?:[A-Z]{1,4}\d?|[A-Z][a-z]?)\s*[,.])")
@@ -365,11 +441,11 @@ def main():
         di = len(docs)
         body = drop_reference_section(pages)
         n = 0
-        for pi, p in enumerate(body):
-            for s in split_sentences(p):
-                if good_sentence(s):
-                    sents.append([di, pi + 1, s])
-                    n += 1
+        for page_no, sec, s in sectioned_sentences(body):
+            if good_sentence(s):
+                flag = sec + ("x" if cites_other(s) else "")
+                sents.append([di, page_no, s, flag])
+                n += 1
         # public index: no Drive ids, no folder/week, no file names - only the citation data
         docs.append({"pages": len(pages), "n": n, **meta})
 

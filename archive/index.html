@@ -43,7 +43,7 @@
   .wrap{max-width:920px;margin:0 auto;padding:0 22px}
 
   /* ---------- hero (home) ---------- */
-  header.hero{min-height:calc(88vh - 69px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 0 60px;transition:min-height .35s ease}
+  header.hero{min-height:calc(86vh - 69px - 150px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 22px 60px;transition:min-height .35s ease}
   .mark{width:46px;height:58px;color:var(--accent);margin-bottom:18px}
   h1{font-family:var(--serif);font-weight:600;font-size:clamp(38px,6.4vw,62px);letter-spacing:-.01em;margin:0;line-height:1}
   .tag{color:var(--muted);font-size:17px;margin:14px 0 34px}
@@ -145,8 +145,14 @@
 
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--on);padding:10px 16px;border-radius:10px;font-size:13.5px;opacity:0;transition:all .2s;z-index:30;pointer-events:none}
   .toast.show{opacity:1;transform:translateX(-50%)}
-  footer{font-size:12px;color:var(--faint);text-align:center;padding:30px 0 40px}
-  body.results footer{display:none}
+  footer.credit{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:34px 16px 36px;margin-top:10px}
+  .credit .by{font-size:11px;color:var(--faint);letter-spacing:.06em}
+  .credit .logo{height:22px;width:auto;display:block;opacity:.9}
+  .credit .wm{font:500 10.5px/1 "Playfair Display",Georgia,serif;letter-spacing:.22em;color:var(--ink);white-space:nowrap}
+  .credit #foot{font-size:11px;color:var(--faint);margin-top:10px}
+  body.results .credit #foot{display:none}
+  @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .credit .logo{content:url(../assets/brand/mark-stone.png)}}
+  :root[data-theme=dark] .credit .logo{content:url(../assets/brand/mark-stone.png)}
 
   @media (max-width:640px){
     body.results header.hero{flex-wrap:wrap;gap:10px}
@@ -211,7 +217,12 @@
   <section id="out"></section>
 </main>
 
-<footer id="foot"></footer>
+<footer class="credit">
+  <span class="by">Created by</span>
+  <a href="../" aria-label="Dr. Yazeed Alharthi"><img class="logo" src="../assets/brand/mark-teal.png" alt="Yazeed Alharthi logo"></a>
+  <span class="wm">YAZEED ALHARTHI</span>
+  <small id="foot"></small>
+</footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true"></aside>

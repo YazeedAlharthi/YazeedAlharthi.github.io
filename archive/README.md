@@ -17,7 +17,10 @@ archive/apps-script/Code.gs        ← جسر بين GitHub ومجلد Drive
 ## 2) التحديث التلقائي عند رفع ملفات PDF جديدة (مرة واحدة فقط)
 **أ. Google Apps Script** (بحساب Google المالك للمجلد)
 1. افتح https://script.google.com ▸ New project، احذف المحتوى والصق ملف `archive/apps-script/Code.gs`.
-2. ⚙️ Project Settings ▸ Script properties ▸ Add: الاسم `KEY` والقيمة كلمة سرّ طويلة من اختيارك (لا تضعها في GitHub كنص عام).
+2. ⚙️ Project Settings ▸ Script properties ▸ أضف خاصيتين:
+   - `FOLDER_ID` = رقم مجلد Drive (الجزء بعد `/folders/` في رابطه)
+   - `KEY` = كلمة سرّ طويلة من اختيارك
+   (لا تُكتبان في GitHub لأن المستودع عام.)
 3. اختر الدالة `test` واضغط Run، ووافق على صلاحية قراءة Drive.
 4. Deploy ▸ New deployment ▸ Type: **Web app** — Execute as: **Me** — Who has access: **Anyone** ▸ Deploy.
 5. انسخ رابط **Web app URL**.
@@ -28,7 +31,9 @@ archive/apps-script/Code.gs        ← جسر بين GitHub ومجلد Drive
 | `APPS_SCRIPT_URL` | رابط Web app من الخطوة السابقة |
 | `APPS_SCRIPT_KEY` | نفس قيمة `KEY` التي وضعتها في Script properties |
 
-**ج.** تبويب Actions ▸ Update Endodontic Archive index ▸ **Run workflow** (للتجربة الأولى).
+**ج.** لمنع أي وصول مباشر للملفات: في Drive غيّر مشاركة المجلد إلى **Restricted** — الـ Apps Script يعمل بحسابك فلن يتأثر التحديث.
+
+**د.** تبويب Actions ▸ Update Endodontic Archive index ▸ **Run workflow** (للتجربة الأولى).
 بعدها يتحقق تلقائيًا كل 6 ساعات، وأي PDF جديد في المجلد (أو مجلداته الفرعية) يُضاف للبحث.
 
 ## ملاحظات

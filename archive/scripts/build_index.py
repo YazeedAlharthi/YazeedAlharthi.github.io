@@ -14,7 +14,7 @@ Usage:
   python build_index.py --manifest manifest.json --pdf-dir pdfs --data-dir data
   python build_index.py --apps-script-url URL --data-dir data   (downloads itself)
 """
-import argparse, base64, gzip, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
+import argparse, base64, hashlib, gzip, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
 import urllib.request, urllib.parse
 
 try:
@@ -27,6 +27,10 @@ NON_ARTICLE_PATTERNS = [r"articles?\s*list", r"schedule"]
 REFERENCE_LIST_PATTERN = r"articles?\s*list"
 
 # ----------------------------------------------------------------------------- text utils
+
+def ckey(file_id):
+    """Cache key: a hash of the Drive id, so the public repo never shows the file ids."""
+    return hashlib.sha256(file_id.encode()).hexdigest()[:20]
 
 def strip_accents(s):
     return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
@@ -304,7 +308,7 @@ def main():
     failed, changed = [], False
     for f in files:
         f["folder"] = re.sub(r"(?i)^week\s*(\d+)\s*$", r"Week \1", (f.get("folder") or "").strip())
-        c = cache.get(f["id"])
+        c = cache.get(ckey(f["id"]))
         if c and c.get("modified") == f.get("modified"):
             continue
         path = os.path.join(args.pdf_dir, f["id"] + ".pdf")
@@ -316,12 +320,12 @@ def main():
                 fetch_pdf(args.apps_script_url, args.key, f["id"], path)
             print("extract ", f["name"], flush=True)
             pages = extract_pages(path)
-            cache[f["id"]] = {"modified": f.get("modified"), "name": f["name"], "pages": pages}
+            cache[ckey(f["id"])] = {"modified": f.get("modified"), "name": f["name"], "pages": pages}
             changed = True
         except Exception as e:
             print("FAILED  ", f["name"], e, file=sys.stderr, flush=True)
             failed.append({"name": f["name"], "error": str(e)[:200]})
-    live = {f["id"] for f in files}
+    live = {ckey(f["id"]) for f in files}
     old_cache_ids = set(cache)
     cache = {k: v for k, v in cache.items() if k in live}
     if changed or set(cache) != old_cache_ids or not os.path.exists(cache_path):
@@ -332,18 +336,19 @@ def main():
     # 2. reference list -> citations
     refs = []
     for f in files:
-        if re.search(REFERENCE_LIST_PATTERN, f["name"], re.I) and f["id"] in cache:
-            refs += parse_reference_list("\n".join(cache[f["id"]]["pages"]))
+        if re.search(REFERENCE_LIST_PATTERN, f["name"], re.I) and ckey(f["id"]) in cache:
+            refs += parse_reference_list("\n".join(cache[ckey(f["id"])]["pages"]))
     for r in refs:
         r["fields"] = parse_ref_fields(r["text"])
 
     docs, sents = [], []
     for f in sorted(files, key=lambda x: (x.get("folder", ""), x["name"])):
+        name = f["name"]
         if any(re.search(p, f["name"], re.I) for p in NON_ARTICLE_PATTERNS):
             continue
-        if f["id"] not in cache:
+        if ckey(f["id"]) not in cache:
             continue
-        pages = cache[f["id"]]["pages"]
+        pages = cache[ckey(f["id"])]["pages"]
         fn = parse_filename(f["name"])
         r = match_reference(fn, refs)
         if r:
@@ -356,7 +361,7 @@ def main():
                     "title": guess_title(pages), "journal": "", "ref": "", "matched": False}
         meta["variant"] = (fn["variant"] or "").lower()
         meta["num"] = fn["num"] or 0
-        meta.update(overrides.get(f["id"], {}))
+        meta.update(overrides.get(f["id"], overrides.get(f["name"], {})))
         di = len(docs)
         body = drop_reference_section(pages)
         n = 0
@@ -365,8 +370,8 @@ def main():
                 if good_sentence(s):
                     sents.append([di, pi + 1, s])
                     n += 1
-        docs.append({"id": f["id"], "name": f["name"], "week": f.get("folder", "").strip(), "pages": len(pages),
-                     "n": n, **meta})
+        # public index: no Drive ids, no folder/week, no file names - only the citation data
+        docs.append({"pages": len(pages), "n": n, **meta})
 
     # same "(Author, year)" for different papers -> 2010a, 2010b (file-name letter first, then list number)
     groups = {}
@@ -392,7 +397,7 @@ def main():
     index = {"generated": generated, "docs": docs, "sents": sents, "failed": failed}
     with open(out, "w", encoding="utf-8") as fh:
         json.dump(index, fh, ensure_ascii=False, separators=(",", ":"))
-    unmatched = [d["name"] for d in docs if not d["matched"]]
+    unmatched = [d["title"] or d["cite"] for d in docs if not d["matched"]]
     print(f"\n{len(docs)} articles, {len(sents)} sentences -> {out} ({os.path.getsize(out)//1024} KB)")
     if unmatched:
         print("Citation from file name (not found in reference list):", *unmatched, sep="\n  ")

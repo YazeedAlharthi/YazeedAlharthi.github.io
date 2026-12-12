@@ -12,9 +12,10 @@
  * sub-folders and (2) download the PDFs it has not indexed yet. Nothing is changed in Drive.
  */
 
-const FOLDER_ID = '1TVneiW1iotu7PHNV0GQ5a3ci-uEfBD6O';  // the Drive folder with the PDFs
-// Secret key: Project Settings ▸ Script properties ▸ add  KEY = <any long random text>.
-// Put the same text in the GitHub secret APPS_SCRIPT_KEY. (Kept out of the code because the repo is public.)
+// Script properties (Project Settings ▸ Script properties), kept out of the code because the repo is public:
+//   FOLDER_ID = the id of the Drive folder with the PDFs (the part after /folders/ in its link)
+const FOLDER_ID = PropertiesService.getScriptProperties().getProperty('FOLDER_ID');
+//   KEY       = any long random text; put the same text in the GitHub secret APPS_SCRIPT_KEY
 const KEY = PropertiesService.getScriptProperties().getProperty('KEY');
 
 function doGet(e) {

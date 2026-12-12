@@ -1,20 +1,21 @@
 {
   "items": [
     {
-      "sample": true,
-      "title_ar": "ترميم كسر في القاطع الأمامي بالحشوة التجميلية",
-      "title_en": "Direct composite repair of a fractured central incisor",
-      "category_ar": "ترميمي",
-      "category_en": "Restorative",
+      "consent": false,
+      "title_ar": "1",
+      "title_en": "1",
+      "category_ar": "",
+      "category_en": "",
       "date": "2026-11-20",
-      "summary_ar": "كسر في الحافة القاطعة دون تعرّض العصب، رُمّم في جلسة واحدة بطبقات من الكومبوزيت.",
-      "summary_en": "Enamel–dentine fracture without pulp exposure, restored in one visit with layered composite.",
-      "body_ar": "## الشكوى\nكسر في السن الأمامي بعد سقوط، دون ألم تلقائي.\n\n## الفحص\n- كسر في المينا والعاج دون تعرّض اللب\n- اختبار الحيوية إيجابي\n\n## العلاج\n1. اختيار اللون قبل العزل\n2. عزل بالحاجز المطاطي\n3. تخريش وربط ثم بناء بطبقات (عاج ثم مينا)\n4. تشطيب وتلميع\n\n## المتابعة\nمراجعة بعد ٦ أشهر لاختبار الحيوية.",
+      "summary_ar": "",
+      "summary_en": "",
+      "images": [],
+      "body_ar": "",
       "body_en": "## Complaint\nFractured front tooth after a fall, no spontaneous pain.\n\n## Findings\n- Enamel–dentine fracture, no pulp exposure\n- Positive sensibility test\n\n## Treatment\n1. Shade selection before isolation\n2. Rubber-dam isolation\n3. Etch, bond and layered build-up (dentine then enamel)\n4. Finishing and polishing\n\n## Follow-up\nSensibility recheck at 6 months.",
-      "images": []
+      "sample": false
     },
     {
-      "sample": true,
+      "consent": false,
       "title_ar": "علاج عصب للضرس الأول السفلي",
       "title_en": "Root canal treatment of a lower first molar",
       "category_ar": "علاج العصب",
@@ -22,12 +23,13 @@
       "date": "2026-10-02",
       "summary_ar": "التهاب لب غير قابل للعكس، عولج بتنظيف وتشكيل القنوات الأربع وحشوها.",
       "summary_en": "Irreversible pulpitis treated by cleaning, shaping and obturating four canals.",
+      "images": [],
       "body_ar": "## التشخيص\nالتهاب لب غير قابل للعكس مع ألم يستمر بعد المثير البارد.\n\n## الخطوات\n- تخدير وعزل\n- فتح الحجرة وتحديد ٤ قنوات\n- تحديد الطول العامل\n- تشكيل وغسيل ثم حشو القنوات\n\n## الخطة اللاحقة\nتلبيسة لحماية السن.",
       "body_en": "## Diagnosis\nSymptomatic irreversible pulpitis with lingering pain to cold.\n\n## Steps\n- Anaesthesia and isolation\n- Access and location of 4 canals\n- Working-length determination\n- Shaping, irrigation and obturation\n\n## Next\nFull-coverage crown to protect the tooth.",
-      "images": []
+      "sample": false
     },
     {
-      "sample": true,
+      "consent": false,
       "title_ar": "علاج التهاب اللثة المزمن بالتنظيف العميق",
       "title_en": "Managing chronic periodontitis with deep cleaning",
       "category_ar": "اللثة",
@@ -35,9 +37,10 @@
       "date": "2026-08-14",
       "summary_ar": "جيوب لثوية ونزيف عند السبر، عولجت بالتقليح وتسوية الجذور مع تعليمات العناية.",
       "summary_en": "Pocketing and bleeding on probing, treated with scaling and root planing plus home-care instruction.",
+      "images": [],
       "body_ar": "## الفحص\nجيوب ٤–٦ مم مع نزيف عند السبر.\n\n## العلاج\nتقليح وتسوية جذور على جلستين، وتعليم المريض استخدام الفرشاة بين الأسنان.\n\n## إعادة التقييم\nبعد ٦–٨ أسابيع.",
       "body_en": "## Findings\n4–6 mm pockets with bleeding on probing.\n\n## Treatment\nScaling and root planing over two visits, with interdental-brush instruction.\n\n## Re-evaluation\nAt 6–8 weeks.",
-      "images": []
+      "sample": false
     }
   ]
 }

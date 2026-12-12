@@ -1,7 +1,31 @@
 {
   "items": [
-    {"sample": true, "name_ar": "مخطط ترقيم الأسنان", "name_en": "Tooth-numbering chart", "description_ar": "ملف PDF للطباعة بنظامي FDI والترقيم العالمي.", "description_en": "Printable PDF in FDI and Universal notation.", "link": "", "file": ""},
-    {"sample": true, "name_ar": "جدول جرعات التخدير الموضعي", "name_en": "Local anaesthetic dose table", "description_ar": "مرجع سريع للحدود القصوى حسب الوزن.", "description_en": "Quick reference for maximum doses by weight.", "link": "", "file": ""},
-    {"sample": true, "name_ar": "نموذج موافقة نشر الحالة", "name_en": "Case-publication consent form", "description_ar": "نموذج يوقّعه المريض قبل نشر صوره.", "description_en": "Form for patients to sign before their photos are published.", "link": "", "file": ""}
+    {
+      "name_ar": "مخطط ترقيم الأسنان",
+      "name_en": "Tooth-numbering chart",
+      "description_ar": "ملف PDF للطباعة بنظامي FDI والترقيم العالمي.",
+      "description_en": "Printable PDF in FDI and Universal notation.",
+      "file": "",
+      "link": "",
+      "sample": false
+    },
+    {
+      "name_ar": "جدول جرعات التخدير الموضعي",
+      "name_en": "Local anaesthetic dose table",
+      "description_ar": "مرجع سريع للحدود القصوى حسب الوزن.",
+      "description_en": "Quick reference for maximum doses by weight.",
+      "file": "",
+      "link": "",
+      "sample": false
+    },
+    {
+      "name_ar": "نموذج موافقة نشر الحالة",
+      "name_en": "Case-publication consent form",
+      "description_ar": "نموذج يوقّعه المريض قبل نشر صوره.",
+      "description_en": "Form for patients to sign before their photos are published.",
+      "file": "",
+      "link": "",
+      "sample": false
+    }
   ]
 }

@@ -98,6 +98,8 @@ def split_sentences(text):
     return [p.replace("․", ".").strip() for p in parts if p.strip()]
 
 def good_sentence(s):
+    if re.match(r"(?i)^key\s*words?\b", s) or re.search(r"\bJOURNAL OF [A-Z]+|\bVOL\.?\s*\d+,?\s*NO\.?\s*\d+", s):
+        return False   # keyword lists and journal page headers
     if re.match(r"^(Volume|Vol\.?)\s*\d+\b", s) or re.search(r"\bVolume \d+,? Number \d+\b", s):
         return False   # journal running headers
     if len(s) < 35 or len(s) > 900:

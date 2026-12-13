@@ -150,7 +150,9 @@
   .tools{flex-wrap:wrap}
   .summary{margin:12px 0 2px}
   .fix{font-size:13px;color:var(--accent);min-height:0}
-  .fix:empty{display:none}
+  .fix:empty,.understood:empty{display:none}
+  .understood{font-size:13px;color:var(--muted);margin-top:4px}
+  .understood b{color:var(--ink);font-weight:600}
   .short,.nums{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px 14px;margin:16px 0 18px}
   .short h3,.nums h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600;font-family:var(--sans)}
   .short ol{margin:0;padding-left:22px}
@@ -244,6 +246,7 @@
     </div>
   </div>
   <div class="summary" id="summary"></div>
+  <div class="understood" id="understood"></div>
   <div class="fix" id="fix"></div>
   <section id="out"></section>
 </main>
@@ -377,6 +380,7 @@ function tokens(s){
   return out;
 }
 function initGroups(){
+  INTENT_SET = new Set(INTENT_WORDS.map(w => stem(w))); SOFT_SET = new Set(SOFT_WORDS.map(w => stem(w)));
   GROUP_STEMS = GROUPS.map(g => g.split("|").map(x => tokens(x.trim())).filter(x => x.length));
 }
 
@@ -438,31 +442,103 @@ function correct(term){
 }
 
 /* ------------------------------------------------------------------ search */
+/* ------------------------------------------------------------------ question analysis
+   Reads the question before searching: what kind of answer is wanted (a number, a comparison,
+   a cause, a definition, factors, a yes/no conclusion…), which words are the topic and which are
+   only question words, and - for comparisons - the two sides being compared. */
+const QTYPES = [
+  {id: "number", label: "a figure or percentage",
+   q: /\b(what\s+(percentage|percent|proportion|fraction|number)|how\s+(many|much|often|common|frequent)|incidence|prevalence|frequency|percentage|proportion|rate\s+of|\w+\s+rates?\b|%)/i,
+   a: /\d\s*(%|per\s?cent|percent)|\b\d+(\.\d+)?\s*(of|out of)\s+\d+|\bn\s*=\s*\d/i},
+  {id: "compare", label: "a comparison",
+   q: /\b(vs\.?|versus|compared?\s+(to|with)|comparison|compare|difference\s+between|differ|better|superior|inferior|more\s+\w+\s+than|or)\b/i,
+   a: /\b(than|compared|versus|vs\.?|whereas|while|in contrast|similar|comparable|no (statistically )?significant difference|superior|inferior|higher|lower|greater|fewer|more|less|differ)/i},
+  {id: "cause", label: "a cause or mechanism",
+   q: /\b(why|how\s+(do|does|did|can|is|are)|mechanism|cause[sd]?|causing|role\s+of|pathogenesis|aetiology|etiology|origin|due\s+to|responsible|lead\s+to|leads\s+to)\b/i,
+   a: /\b(because|due to|caused|causes|result(s|ed)? (of|in|from)|lead(s|ing)? to|induc|mediat|responsible|role|mechanism|pathogenesis|trigger|stimulat|activat|attributed|origin)/i},
+  {id: "define", label: "a definition or description",
+   q: /^\s*(what\s+(is|are)\s+(a|an|the)?\s*(\S+\s*){1,4}\??$|define|definition|meaning\s+of|what\s+does\s+.+\s+mean)|\b(types?\s+of|classification|classified|kinds?\s+of|characteristics?\s+of|features?\s+of)\b/i,
+   a: /\b(is defined|are defined|defined as|refers? to|is a|are a|is an|consists? of|composed of|characteri[sz]ed by|classified|classification|termed|known as|types?|categor)/i},
+  {id: "factors", label: "influencing factors",
+   q: /\b(factors?|predictors?|prognostic|determinants?|variables?|affect(s|ed|ing)?|influenc\w*|associated\s+with|impact\s+of|effect\s+of)\b/i,
+   a: /\b(factor|predictor|prognostic|associated|association|significant(ly)?|influenc|affect|odds ratio|\bOR\b|p\s*[<=]|correlat|relationship|related to|depend)/i},
+  {id: "time", label: "a time or duration",
+   q: /\b(how\s+long|when\s+(should|does|do|is)|duration|follow[\s-]?up|time\s+(to|for|needed)|period|years?\s+after)\b/i,
+   a: /\b\d+(\.\d+)?\s*(-|to|–)?\s*\d*\s*(years?|months?|weeks?|days?)\b|follow[\s-]?up/i},
+  {id: "recommend", label: "a recommendation",
+   q: /\b(should|recommend\w*|indicat\w*|treatment\s+of\s+choice|best\s+(way|treatment|option|material|method)|when\s+to|is\s+it\s+(better|advisable|necessary))\b/i,
+   a: /\b(should|recommend|indicated|treatment of choice|advis|prefer|suggest|consider|must|necessary|warranted)/i},
+  {id: "yesno", label: "a conclusion (yes / no)",
+   q: /^\s*(do|does|did|is|are|was|were|can|could|will|would|has|have|should|may|might)\b/i,
+   a: /\b(conclu|suggest|indicat|show(s|ed|n)?|demonstrat|found|confirm|support|no (statistically )?significant|significant(ly)?|did not|does not|do not|cannot|could not|was not|were not|may|likely|unlikely)/i},
+];
+// question words that describe the kind of answer, not the topic (stemmed at start-up)
+const INTENT_WORDS = ("what which who whom how why when where whether many much often common frequent percentage percent proportion fraction rate rates frequency number "
+  + "factor factors predictor predictors determinant variable affect affects affecting influence influences impact effect role mechanism cause causes "
+  + "difference differ compare compared comparison versus vs better best superior inferior should recommend recommended indicated indication "
+  + "define definition meaning mean type types kind kinds classification characteristic characteristics feature features long duration time "
+  + "do does did is are was were can could will would has have may might reported report study studies literature according").split(" ");
+const SOFT_WORDS = "incidence prevalence success outcome survival healing follow".split(" ");   // help ranking but are not required
+let INTENT_SET = new Set(), SOFT_SET = new Set();
+const VAGUE = /\b(further (research|studies|investigation)|more (research|studies)|remains? (unclear|unknown|controversial)|is controversial|beyond the scope|was sought|were sought|is needed|are needed|not known)\b/i;
+
+function analyze(q){
+  const types = QTYPES.filter(t => t.q.test(q));
+  // "or" alone is too weak for a comparison unless the question looks like "A or B?"
+  const cmp = types.find(t => t.id === "compare");
+  if (cmp && !/\b(vs\.?|versus|compar\w*|differ\w*|better|superior|inferior|than)\b/i.test(q) && !/\w+\s+or\s+\w+\s*\??$/i.test(q)) types.splice(types.indexOf(cmp), 1);
+  if (types.length > 1) { const yn = types.findIndex(t => t.id === "yesno"); if (yn > -1 && types.some(t => t.id !== "yesno" && t.id !== "compare")) types.splice(yn, 1); }
+  // comparison sides: "A vs B", "A versus B", "A compared to/with B", "difference between A and B", "A or B"
+  let sides = null;
+  const m = q.match(/difference\s+between\s+(.+?)\s+and\s+(.+?)\??$/i)
+         || q.match(/(.+?)\s+(?:better|worse|superior|inferior|more\s+\w+|less\s+\w+|higher|lower)\s+(?:than|to)\s+(.+?)\??$/i)
+         || q.match(/(.+?)\s+(?:vs\.?|versus|compared\s+(?:to|with)|or)\s+(.+?)\??$/i);
+  if (types.some(t => t.id === "compare") && m) {
+    const clean = s => tokens(s.replace(/^(is|are|does|do|which|what|the)\s+/i, "")).filter(t => !INTENT_SET.has(t));
+    const A = clean(m[1]), B = clean(m[2]);
+    const widen = side => { const out = new Set(side); for (const g of GROUP_STEMS) if (g.some(mb => mb.every(x => side.includes(x)))) for (const mb of g) if (mb.length === 1) out.add(mb[0]); else out.add(mb[0]); return [...out]; };
+    const label = t => t.replace(/^\s*(is|are|does|do|which|what|the|a|an)\s+/i, "").replace(/\s+(as|for|in|when)\s+.*$/i, "").trim();
+    if (A.length && B.length) { sides = [widen(A), widen(B)]; sides.labels = [label(m[1]), label(m[2])]; }
+  }
+  return {types, sides};
+}
+
+/* ------------------------------------------------------------------ search */
 function parseQuery(q){
   const phrases = [...q.matchAll(/"([^"]+)"/g)].map(m => m[1].toLowerCase().trim()).filter(Boolean);
   const raw = [...new Set(tokens(q.replace(/"/g, " ")))];
   const fixes = [];
-  const terms = raw.map(t => { const c = correct(t); if (c !== t) fixes.push([t, c]); return c; });
+  const terms = raw.map(t => { const c = (INTENT_SET.has(t) || SOFT_SET.has(t)) ? t : correct(t); if (c !== t) fixes.push([t, c]); return c; });
   const uniq = [...new Set(terms)];
+  let core = uniq.filter(t => !INTENT_SET.has(t) && !SOFT_SET.has(t));
+  if (!core.length) core = uniq.filter(t => !INTENT_SET.has(t));
+  if (!core.length) core = uniq.slice();
   const expanded = new Map();              // stem -> {w, c (concept = query term)}
   const put = (t, w, c) => { const e = expanded.get(t); if (!e || e.w < w) expanded.set(t, {w, c}); };
-  for (const t of uniq) put(t, 1, t);
+  for (const t of uniq) put(t, INTENT_SET.has(t) ? 0.25 : SOFT_SET.has(t) ? 0.6 : 1, t);
   for (const g of GROUP_STEMS){
     const hit = g.find(member => member.every(s => uniq.includes(s)));
     if (!hit) continue;
     const concept = hit[0];
-    for (const member of g) if (member !== hit) for (const s of member) put(s, member.length > 1 ? 0.4 : 0.55, concept);
+    const base = INTENT_SET.has(concept) ? 0.25 : SOFT_SET.has(concept) ? 0.45 : 1;
+    for (const member of g) if (member !== hit) for (const s of member) put(s, base * (member.length > 1 ? 0.4 : 0.55), concept);
   }
-  return {terms: uniq, expanded, phrases, fixes};
+  return {terms: uniq, core, expanded, phrases, fixes};
 }
 function idf(df, N){ return Math.log(1 + (N - df + 0.5) / (df + 0.5)); }
 const NUM_RE = /\d\s*(%|per\s?cent|percent)/i;
-const WANTS_NUM = /\b(percent|percentage|%|how many|how much|how often|incidence|prevalence|frequency|rates?|proportion|success rate|survival rate|number)\b/i;
+const conceptIdf = (c, N) => { const p = POST.get(c); return p ? idf(p.length / 2, N) : idf(1, N); };
 
 function search(q){
-  const {terms, expanded, phrases, fixes} = parseQuery(q);
+  const P = parseQuery(q), {terms, core, expanded, phrases, fixes} = P;
   if (!terms.length && !phrases.length) return null;
+  const A = analyze(q);
   const N = SENTS.length, k1 = 1.2, b = 0.72;
+  // importance of each topic concept = how rare it is; the rarest one is the focus of the question
+  const cw = new Map(core.map(c => [c, conceptIdf(c, N)]));
+  const cwSum = [...cw.values()].reduce((a, b) => a + b, 0) || 1;
+  const focus = core.slice().sort((a, b) => cw.get(b) - cw.get(a))[0];
+
   const score = new Map(), hits = new Map();
   for (const [t, {w, c}] of expanded){
     const p = POST.get(t); if (!p) continue;
@@ -481,28 +557,58 @@ function search(q){
     return s;
   });
   const maxDoc = Math.max(1e-9, ...docScore);
-  const wantsNumber = WANTS_NUM.test(q);
-  const nT = Math.max(1, terms.length);
-  const need = nT >= 4 ? Math.ceil(nT * 0.5) : nT === 3 ? 2 : 1;
+  const pairs = [];                                  // neighbouring topic words of the question ("true cyst", "root canal")
+  const coreSeq = terms.filter(t => cw.has(t));
+  for (let k = 0; k + 1 < coreSeq.length; k++) pairs.push([coreSeq[k], coreSeq[k+1]]);
+  const typeIds = new Set(A.types.map(t => t.id));
+
   const res = [];
   for (const [i, s] of score){
-    const h = hits.get(i); const cov = h.size / nT;
+    const h = hits.get(i);
     const raw = SENTS[i][2];
     if (phrases.length && !phrases.every(ph => raw.toLowerCase().includes(ph))) continue;
-    if (h.size < need && !phrases.length) continue;
+    // coverage of the topic, weighted by importance; the focus concept must be there
+    let covW = 0; for (const c of core) if (h.has(c)) covW += cw.get(c);
+    const cov = covW / cwSum;
+    if (!phrases.length){
+      if (core.length > 1 && !h.has(focus)) continue;
+      if (cov < (core.length >= 3 ? 0.5 : 0.34)) continue;
+    }
     const d = SENTS[i][0], len = raw.length;
-    const lenPen = len < 70 ? 0.8 : len > 420 ? 0.85 : 1;
-    const caption = /^(fig(ure)?s?\.?\s*\d|table\s+[\dIVX]+)/i.test(raw) ? 0.6 : 1;
-    const numBoost = wantsNumber && NUM_RE.test(raw) ? 1.3 : 1;
-    const secW = SEC_W[sec(i)] || 1;
-    const own = cited(i) ? 0.7 : 1;
-    const final = (s * (0.55 + 0.9 * cov * cov) + 2.2 * docScore[d] / maxDoc) * lenPen * caption * numBoost * secW * own + (phrases.length ? 2 : 0);
+    let f = 1;
+    f *= len < 70 ? 0.8 : len > 420 ? 0.85 : 1;
+    if (/^(fig(ure)?s?\.?\s*\d|table\s+[\dIVX]+)/i.test(raw)) f *= 0.6;
+    f *= SEC_W[sec(i)] || 1;
+    if (cited(i)) f *= 0.7;
+    // does the sentence look like the kind of answer the question asks for?
+    let fit = 0;
+    for (const t of A.types) if (t.a.test(raw)) fit++;
+    if (A.types.length) f *= fit ? 1 + 0.35 * fit / A.types.length + (fit === A.types.length ? 0.15 : 0) : 0.72;
+    if (typeIds.has("number") && !NUM_RE.test(raw) && !/\b\d+(\.\d+)?\b/.test(raw)) f *= 0.7;
+    if (A.sides){
+      const has = side => side.some(t => tokSet(i).has(t));
+      const both = has(A.sides[0]) && has(A.sides[1]);
+      f *= both ? 1.45 : 0.8;
+    }
+    if (VAGUE.test(raw) && !/controvers|unclear|unknown/i.test(q)) f *= 0.75;
+    if (typeIds.has("yesno") && (sec(i) === "c" || sec(i) === "a")) f *= 1.15;
+    if (typeIds.has("define") && /\b(is|are)\s+(a|an|the)?\s*\w+/i.test(raw) && h.has(focus) && raw.toLowerCase().indexOf(" is ") < 80) f *= 1.15;
+    // words that sit together in the question should sit together in the answer
+    if (pairs.length){
+      const seq = tokSeq(i); let near = 0;
+      for (const [x, y] of pairs){ for (let k = 0; k < seq.length; k++){ if (seq[k] === x && (seq[k+1] === y || seq[k+2] === y)) { near++; break; } } }
+      f *= 1 + 0.18 * near;
+    }
+    const final = (s * (0.5 + 1.0 * cov * cov) + 2.2 * docScore[d] / maxDoc) * f + (phrases.length ? 2 : 0);
     res.push({i, d, s: final, cov});
   }
   if (!res.length && phrases.length) SENTS.forEach((x, i) => { if (phrases.every(ph => x[2].toLowerCase().includes(ph))) res.push({i, d: x[0], s: 1, cov: 1}); });
   res.sort((a, b) => b.s - a.s);
-  return {res, terms, expanded, phrases, fixes, wantsNumber};
+  return {res, terms, core, focus, expanded, phrases, fixes, analysis: A, wantsNumber: typeIds.has("number")};
 }
+const _seq = new Map();
+function tokSeq(i){ let s = _seq.get(i); if (!s){ s = tokens(SENTS[i][2]); _seq.set(i, s); if (_seq.size > 6000) _seq.clear(); } return s; }
+function tokSet(i){ return new Set(tokSeq(i)); }
 
 /* ------------------------------------------------------------------ answer building */
 const isCaption = t => /^(fig(ure)?s?\.?\s*\d|table\s+[\dIVX]+)/i.test(t);
@@ -519,7 +625,7 @@ function shortAnswer(r){
       if (used.has(x.d) || x.s < top * (pass ? 0.25 : 0.35)) continue;
       const t = SENTS[x.i][2];
       if (isCaption(t) || isTableJunk(t) || t.length < 50) continue;
-      if (!pass && (cited(x.i) || isAim(t) || sec(x.i) === "m" || x.cov < 0.5)) continue;
+      if (!pass && (isAim(t) || sec(x.i) === "m" || x.cov < 0.5)) continue;
       used.add(x.d); out.push(x);
     }
     if (out.length >= 3) break;
@@ -570,6 +676,7 @@ function numbersTable(r){
 }
 
 /* ------------------------------------------------------------------ rendering */
+function sideWords(stems){ const ws = (state.q.match(/[A-Za-z0-9][A-Za-z0-9\-']*/g) || []).filter(w => { const t = tokens(w); return t.length && t.every(x => stems.includes(x)); }); return ws.join(" ") || stems.join(" "); }
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function highlight(text, expanded){
@@ -594,6 +701,9 @@ function render(){
   document.querySelectorAll(".mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === state.mode));
   const groups = groupByDoc(r.res);
   $("#summary").innerHTML = r.res.length ? `<b>${r.res.length.toLocaleString()}</b> passages from <b>${groups.length}</b> article${groups.length === 1 ? "" : "s"}` : "";
+  const topicWords = [...new Set((state.q.match(/[A-Za-z0-9][A-Za-z0-9\-']*/g) || []).filter(w => { const t = tokens(w); return t.length && t.every(x => r.core.includes(x)); }).map(w => w.toLowerCase()))];
+  const A = r.analysis;
+  $("#understood").innerHTML = (A.types.length || topicWords.length) ? `Looking for ${A.types.length ? `<b>${A.types.map(t => esc(t.label)).join(" + ")}</b>` : "<b>passages</b>"}${A.sides ? ` between <b>${esc(A.sides.labels[0])}</b> and <b>${esc(A.sides.labels[1])}</b>` : topicWords.length ? ` about <b>${esc(topicWords.join(", "))}</b>` : ""}` : "";
   $("#fix").innerHTML = r.fixes.length ? `Showing results for <b>${esc(r.fixes.map(f => f[1]).join(", "))}</b> (corrected spelling)` : "";
   if (!r.res.length){
     out.innerHTML = `<div class="empty">No passage matches “${esc(state.q)}”.<small>Try fewer or different words — e.g. “cyst” instead of a full sentence, or remove quotation marks.</small></div>`;
@@ -611,7 +721,7 @@ function render(){
     state.view = {kind: "short", items: items.map(x => ({ids: [x.i], d: x.d}))};
     out.innerHTML = `<section class="short"><h3>Short answer</h3><ol>${items.map(x => `<li>
         <p>${highlight(SENTS[x.i][2], r.expanded)} ${citeHTML(x.d)}</p>
-        <div class="meta"><span>${where(x.i)}</span><button data-ctx="${x.i}">Context</button></div></li>`).join("")}</ol>
+        <div class="meta"><span>${where(x.i)}</span>${cited(x.i) ? `<span class="pill">reports another study</span>` : ""}<button data-ctx="${x.i}">Context</button></div></li>`).join("")}</ol>
         <button class="linkb" data-mode-switch="long">See the detailed answer →</button></section>${tableHTML}`;
   } else {
     const gl = byYear(groups.slice(), g => g.d);
